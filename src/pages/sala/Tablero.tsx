@@ -36,7 +36,7 @@ function Punto({ i, persona, anfitrionUid, anclada, grande = false, t, medio }: 
       {medio?.stream && <VideoPar stream={medio.stream} visible={conVideo} espejo={medio.mio} />}
       {!conVideo && (
         <span className="grid place-items-center gap-2">
-          <Avatar nombre={nombre} foto={persona.foto} className={grande ? 'size-20 text-xl' : 'size-12 text-sm'} />
+          <Avatar nombre={nombre} foto={persona.foto} className={grande ? 'size-20 text-xl' : 'size-12 text-sm max-sm:-mt-3 max-sm:size-9 max-sm:text-xs'} />
           {/* Quien aún no está en la llamada no ve el video: en su lugar, un icono avisa de que esa persona comparte cámara. */}
           {medio?.espectador && medio.video && <IconoPixel nombre="camara" escala={grande ? 5 : 4} className="text-exito" />}
         </span>

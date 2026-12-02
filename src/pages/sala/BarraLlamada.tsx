@@ -55,7 +55,7 @@ export default function BarraLlamada({ llamada, alUnirse, compacto }: { llamada:
           Unirme a la llamada
         </Boton>
       )}
-      {fase === 'entrando' && <Mensaje tipo="info" className="text-center">Entrando a la llamada…</Mensaje>}
+      {fase === 'entrando' && <Mensaje tipo="info" className="text-center font-sans">Entrando a la llamada…</Mensaje>}
       {fase === 'dentro' && (
         <>
           <div role="group" aria-label="Controles de la llamada" className="flex items-center justify-center gap-2">
@@ -77,13 +77,13 @@ export default function BarraLlamada({ llamada, alUnirse, compacto }: { llamada:
             {pares.length === 0 && ' · Aún no hay nadie más'}
           </p>
           {pares.some((p) => p.conexion === 'fallida') && (
-            <Mensaje tipo="error" className="text-center">
+            <Mensaje tipo="error" className="px-2 text-center font-sans leading-4">
               No pudimos conectar con {pares.filter((p) => p.conexion === 'fallida').map((p) => p.nombre).join(', ')}. Si sigue así, sal de la llamada y vuelve a entrar.
             </Mensaje>
           )}
         </>
       )}
-      {error && <Mensaje tipo="error" className="text-center">{error}</Mensaje>}
+      {error && <Mensaje tipo="error" className="px-2 text-center font-sans leading-4">{error}</Mensaje>}
     </div>
   );
 }
