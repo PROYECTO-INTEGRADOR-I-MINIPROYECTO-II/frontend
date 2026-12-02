@@ -2,9 +2,10 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 // Botón único del producto (marco recto, tipografía pixel). Con `to` se dibuja como enlace con el mismo aspecto.
-//   primario: relleno blanco (la acción principal) · secundario: solo marco · peligro: acciones destructivas.
+//   primario: relleno blanco (la acción principal) · secundario: solo marco · peligro: acciones destructivas · acento: relleno del color del equipo que
+//   NO se invierte al apuntarlo (solo se aclara), para acciones de entrada como unirse a la llamada.
 // Al apuntarlo o enfocarlo invierte colores. Ejemplo: <Boton variante="secundario" onClick={…}>Reintentar</Boton>
-type Variante = 'primario' | 'secundario' | 'peligro';
+type Variante = 'primario' | 'secundario' | 'peligro' | 'acento';
 type Tamano = 'normal' | 'grande';
 
 const BASE = 'inline-flex items-center justify-center gap-3 border-2 font-pixel text-xs leading-5';
@@ -12,6 +13,7 @@ const VARIANTES: Record<Variante, string> = {
   primario: 'border-texto bg-texto text-fondo hover:bg-fondo hover:text-texto focus-visible:bg-fondo focus-visible:text-texto',
   secundario: 'border-texto bg-fondo text-texto hover:bg-texto hover:text-fondo focus-visible:bg-texto focus-visible:text-fondo',
   peligro: 'border-error bg-fondo text-error hover:bg-error hover:text-fondo focus-visible:bg-error focus-visible:text-fondo',
+  acento: 'border-acento bg-acento text-white hover:brightness-110 focus-visible:brightness-110 disabled:cursor-not-allowed disabled:opacity-50',
 };
 const TAMANOS: Record<Tamano, string> = { normal: 'px-6 py-3', grande: 'w-full px-4 py-4' };
 
