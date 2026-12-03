@@ -176,5 +176,8 @@ export function useSala(id: string) {
   /** Refleja un cambio hecho desde esta pantalla sin esperar al evento de tiempo real. */
   const actualizarSala = useCallback((sala: Sala) => setEstado((e) => (e.fase === 'lista' && e.sala.id === sala.id ? { ...e, sala: { ...e.sala, ...sala } } : e)), []);
 
-  return { estado, enviar, cargarAnteriores, actualizarSala };
+  /** La misma conexión de tiempo real de la sala: la llamada (US-12) señaliza por ella y no abre otra. */
+  const obtenerSocket = useCallback(() => socket.current, []);
+
+  return { estado, enviar, cargarAnteriores, actualizarSala, obtenerSocket };
 }

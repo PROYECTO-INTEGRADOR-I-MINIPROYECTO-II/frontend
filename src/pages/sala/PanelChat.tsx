@@ -148,7 +148,7 @@ export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, co
           m ? (
             <li key={clave}>
               <p className="flex items-baseline gap-2">
-                <span className={`${clara ? 'font-semibold' : ''} ${m.uid === miUid ? 'text-acento-claro' : ''}`}>{m.autor}</span>
+                <span className={`${clara ? 'font-semibold' : ''} ${m.uid === miUid ? 'text-acento-claro' : 'text-g-amarillo'}`}>{m.autor}</span>
                 <time dateTime={m.creado} className="text-xs text-texto-secundario">{HORA.format(new Date(m.creado))}</time>
               </p>
               <p className="mt-1 break-words whitespace-pre-wrap">{m.texto}</p>

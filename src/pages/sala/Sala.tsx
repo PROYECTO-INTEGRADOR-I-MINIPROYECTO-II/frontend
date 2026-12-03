@@ -1,16 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/base';
 import { eliminarSala } from '../../api/salas';
 import { auth } from '../../firebase';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFuentePropia } from '../../hooks/useFuentePropia';
+import { mediosPorUid } from '../../llamada/puntos';
+import { useLlamada } from '../../llamada/useLlamada';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { IconoPixel } from '../../utils/retro/PixelIcon';
 import BotonFuente from '../../utils/ui/BotonFuente';
 import Boton from '../../utils/ui/Boton';
 import Mensaje from '../../utils/ui/Mensaje';
 import DialogoCrearSala from '../dashboard/DialogoCrearSala';
+import AudiosLlamada from './AudiosLlamada';
+import DialogoLlamada from './DialogoLlamada';
 import { Anunciador, AvisoPresencia, usePresenciaReciente } from './Presencia';
 import SalaEliminada from './SalaEliminada';
 import BotonSalir from './BotonSalir';
@@ -71,8 +75,8 @@ const limitar = (v: number, min: number, max: number) => Math.min(Math.max(v, mi
 
 // Cabecera de un panel lateral (escritorio): título y botón, solo con su icono, para minimizarlo (la tipografía se cambia desde la cabecera de la sala).
 // Minimizado queda en el centro vertical de la columna: el icono y, debajo, el rótulo girado de abajo hacia arriba (se lee con la cabeza
-// inclinada a la izquierda), sin líneas.
-function CabeceraPanel({ titulo, lado, minimizado, alAlternar, cuenta, clara, compacto }: { titulo: string; lado: 'izq' | 'der'; minimizado: boolean; alAlternar: () => void; cuenta?: number; clara: boolean; compacto: boolean }) {
+// inclinada a la izquierda), sin líneas. `extra` es una acción rápida que se ve solo con el panel minimizado.
+function CabeceraPanel({ titulo, lado, minimizado, alAlternar, cuenta, clara, compacto, extra }: { titulo: string; lado: 'izq' | 'der'; minimizado: boolean; alAlternar: () => void; cuenta?: number; clara: boolean; compacto: boolean; extra?: ReactNode }) {
   // La flecha apunta hacia donde se pliega el panel (o desde donde vuelve).
   const hacia = (lado === 'izq') === !minimizado ? 'flechaIzquierda' : 'flechaDerecha';
   const rotulo = `${titulo}${cuenta !== undefined ? ` (${cuenta})` : ''}`;
@@ -86,6 +90,7 @@ function CabeceraPanel({ titulo, lado, minimizado, alAlternar, cuenta, clara, co
     return (
       <div className={`flex min-h-0 flex-1 flex-col items-center justify-center ${compacto ? 'gap-2 py-1' : 'gap-4 py-3'}`}>
         {boton}
+        {extra}
         <span className={`rotate-180 [writing-mode:vertical-rl] ${fuente}`}>{rotulo}</span>
       </div>
     );
@@ -102,7 +107,7 @@ function CabeceraPanel({ titulo, lado, minimizado, alAlternar, cuenta, clara, co
 // ajustable; móvil en vertical, con el tablero arriba y, debajo, Chat o Integrantes en pestañas. Sin encabezado ni pie del sitio.
 export default function Sala() {
   const { id = '' } = useParams();
-  const { estado, enviar, cargarAnteriores, actualizarSala } = useSala(id);
+  const { estado, enviar, cargarAnteriores, actualizarSala, obtenerSocket } = useSala(id);
   const novedades = estado.fase === 'lista' ? estado.novedades : SIN_NOVEDADES;
   const { entraron, salieron } = usePresenciaReciente(novedades);
   const navegar = useNavigate();
@@ -114,9 +119,40 @@ export default function Sala() {
   const [errorBorrar, setErrorBorrar] = useState('');
   useDocumentTitle(estado.fase === 'lista' ? estado.sala.nombre : 'Sala');
   const integrantes = estado.fase === 'lista' ? estado.integrantes : [];
-  const tablero = useTablero(id, integrantes, estado.fase === 'lista' ? estado.sala.uid : '');
+  const miUid = auth.currentUser?.uid;
+  // La llamada (US-12) usa la misma conexión de tiempo real y se apaga sola si la sala deja de estar disponible.
+  const llamada = useLlamada({ salaId: id, obtenerSocket, conectado: estado.fase === 'lista' && estado.conectado, activa: estado.fase === 'lista' });
+  const medios = useMemo(() => mediosPorUid(llamada, miUid), [llamada.fase, llamada.pares, llamada.local, llamada.presencia, miUid]);
+  // El tablero muestra a quienes están en la llamada, estés dentro o no (como en Discord); el resto de integrantes solo se ve en su lista.
+  const integrantesEnLlamada = useMemo(() => integrantes.filter((i) => medios.has(i.uid)), [integrantes, medios]);
+  const tablero = useTablero(id, integrantesEnLlamada, estado.fase === 'lista' ? estado.sala.uid : '');
   const [izqMin, setIzqMin] = useState(false);
   const [derMin, setDerMin] = useState(false);
+  // La columna de la llamada empieza desplegada; se puede plegar para dejarle todo el espacio al chat y se vuelve a abrir sola al entrar a la llamada.
+  const [centroMin, setCentroMin] = useState(false);
+  const mostrarCentro = (mostrar: boolean) => {
+    setCentroMin(!mostrar);
+    if (mostrar) setDerMin(false); // nunca quedan las dos plegadas: el espacio sobrante sería un hueco
+  };
+  const fueraDeLlamada = llamada.fase === 'fuera';
+  // Con la llamada plegada, entrar sigue a un clic: teléfono verde en la cabecera (abre el mismo diálogo previo).
+  const unirseRapido = fueraDeLlamada && (
+    <button
+      type="button"
+      id="boton-llamada-cabecera"
+      onClick={() => setUniendoseALlamada(true)}
+      aria-label="Unirme a la llamada"
+      title="Unirme a la llamada"
+      className="grid size-8 place-items-center border-2 border-acento bg-acento text-white hover:brightness-110 focus-visible:brightness-110"
+    >
+      <IconoPixel nombre="colgar" />
+    </button>
+  );
+  useEffect(() => {
+    if (!fueraDeLlamada) mostrarCentro(true);
+    // Solo reacciona a entrar a la llamada; lo que se pliegue a mano entre tanto (también al salir) se respeta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fueraDeLlamada]);
   const [anchos, setAnchos] = useState(() => leerJson(CLAVE_ANCHOS, { izq: IZQ.def, der: DER.def, izqC: IZQ_C.def, derC: DER_C.def }));
   const [anchoTotal, setAnchoTotal] = useState(0);
   const [bajoContraste, setBajoContraste] = useState(() => {
@@ -139,7 +175,7 @@ export default function Sala() {
   const escritorio = useMediaQuery('(min-width: 768px)') || compacto; // md de Tailwind
   const ancho900 = useMediaQuery('(min-width: 900px)');
   const minimizada = compacto ? MINIMIZADA_COMPACTA : MINIMIZADA;
-  const miUid = auth.currentUser?.uid;
+  const [uniendoseALlamada, setUniendoseALlamada] = useState(false);
 
   const dentro = estado.fase === 'lista';
   useEffect(() => {
@@ -223,7 +259,7 @@ export default function Sala() {
   const entradas = novedades.filter((n) => n.tipo === 'entra' && n.uid !== miUid);
   const presencia = novedades.filter((n) => n.tipo !== 'mensaje' && n.uid !== miUid).at(-1);
   const esAnfitrion = sala.uid === miUid;
-  const panelIntegrantes = (clara: boolean) => <PanelIntegrantes integrantes={integrantes} anfitrionUid={sala.uid} miUid={miUid} tablero={tablero} clara={clara} entraron={entraron} salieron={salieron} />;
+  const panelIntegrantes = (clara: boolean) => <PanelIntegrantes integrantes={integrantes} anfitrionUid={sala.uid} miUid={miUid} tablero={tablero} clara={clara} entraron={entraron} salieron={salieron} enLlamada={medios} />;
   const panelChat = (clara: boolean) => <PanelChat mensajes={mensajes} entradas={entradas} miUid={miUid} conectado={conectado} enviar={enviar} clara={clara} hayMas={hayMas} anteriores={anteriores} cargarAnteriores={cargarAnteriores} />;
   const centrada = escritorio && !compacto;
   const pequeno = compacto || !escritorio; // botones de 32 px en teléfono
@@ -259,6 +295,8 @@ export default function Sala() {
         </div>
       </header>
       <Anunciador novedades={novedades} miUid={miUid} />
+      <p role="status" aria-live="polite" className="sr-only">{llamada.anuncio}</p>
+      <AudiosLlamada pares={llamada.pares} ensordecido={llamada.ensordecido} />
       <p role="status" className={bienvenida ? 'border-b-2 border-exito px-3 py-2 text-center text-sm text-exito' : 'sr-only'}>{bienvenida ? `Entraste a «${sala.nombre}».` : ''}</p>
       <Mensaje tipo="error" className={conectado ? 'sr-only' : 'border-b-2 border-error px-3 py-2 text-center'}>
         {!conectado && 'Se perdió la conexión. Reconectando…'}
@@ -266,19 +304,28 @@ export default function Sala() {
 
       {escritorio ? (
         // Escritorio: 3 columnas con una línea arrastrable entre cada par.
-        <div ref={contenedor} className="grid min-h-0 flex-1" style={{ gridTemplateColumns: `${izqPx}px 0.5rem minmax(0, 1fr) 0.5rem ${derPx}px` }}>
+        <div ref={contenedor} className="grid min-h-0 flex-1" style={{ gridTemplateColumns: centroMin ? `${izqPx}px 0.5rem ${minimizada}px 0.5rem minmax(0, 1fr)` : `${izqPx}px 0.5rem minmax(0, 1fr) 0.5rem ${derPx}px` }}>
           <aside aria-label="Integrantes" className="flex min-h-0 min-w-0 flex-col">
             <CabeceraPanel titulo="Integrantes" lado="izq" minimizado={izqMin} alAlternar={() => setIzqMin((m) => !m)} cuenta={integrantes.length} clara={clara} compacto={compacto} />
             {!izqMin && panelIntegrantes(clara)}
           </aside>
           <div className="flex justify-center"><Divisor lado="izq" valor={izqPx} min={lim.izq.min} max={lim.izq.max} etiqueta="Cambiar el ancho de la columna de integrantes" deshabilitado={izqMin} alCambiar={(px) => ancho('izq', px)} /></div>
           <div className="relative flex min-h-0 min-w-0 flex-col">
-            <AvisoPresencia ultima={presencia} />
-            <Tablero t={tablero} anfitrionUid={sala.uid} clara={clara} compacto={compacto} />
+            <CabeceraPanel titulo="Llamada" lado="izq" minimizado={centroMin} alAlternar={() => mostrarCentro(centroMin)} cuenta={medios.size || undefined} clara={clara} compacto={compacto} extra={unirseRapido} />
+            {/* Plegada se desmonta solo la vista: el audio lo reproduce `AudiosLlamada` y la llamada sigue. */}
+            {!centroMin && (
+              <>
+                <AvisoPresencia ultima={presencia} />
+                <Tablero t={tablero} anfitrionUid={sala.uid} clara={clara} compacto={compacto} llamada={llamada} medios={medios} alUnirse={() => setUniendoseALlamada(true)} />
+              </>
+            )}
           </div>
-          <div className="flex justify-center"><Divisor lado="der" valor={derPx} min={lim.der.min} max={lim.der.max} etiqueta="Cambiar el ancho de la columna del chat" deshabilitado={derMin} alCambiar={(px) => ancho('der', px)} /></div>
+          <div className="flex justify-center"><Divisor lado="der" valor={derPx} min={lim.der.min} max={lim.der.max} etiqueta="Cambiar el ancho de la columna del chat" deshabilitado={derMin || centroMin} alCambiar={(px) => ancho('der', px)} /></div>
           <aside aria-label="Chat" className="flex min-h-0 min-w-0 flex-col">
-            <CabeceraPanel titulo="Chat" lado="der" minimizado={derMin} alAlternar={() => setDerMin((m) => !m)} clara={clara} compacto={compacto} />
+            <CabeceraPanel titulo="Chat" lado="der" minimizado={derMin} alAlternar={() => {
+              if (!derMin) setCentroMin(false);
+              setDerMin((m) => !m);
+            }} clara={clara} compacto={compacto} />
             {/* Minimizado se desmonta solo la vista: el chat sigue recibiendo en el estado de la sala. */}
             {!derMin && panelChat(clara)}
           </aside>
@@ -286,11 +333,22 @@ export default function Sala() {
       ) : (
         // Móvil vertical: tablero arriba; abajo, Chat o Integrantes, que se pliega con la flecha del inicio de la barra.
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="relative flex min-h-0 flex-[2] flex-col">
-            <AvisoPresencia ultima={presencia} />
-            <Tablero t={tablero} anfitrionUid={sala.uid} clara={clara} compacto={false} />
+          <div className={`relative flex min-h-0 flex-col ${centroMin ? '' : 'flex-[2]'}`}>
+            <div className={`flex items-center justify-between px-3 py-1 ${clara ? 'font-sans text-sm font-medium' : 'font-pixel text-[11px] leading-5'}`}>
+              <h2 className="min-w-0 flex-1 truncate">Llamada{medios.size ? ` (${medios.size})` : ''}</h2>
+              {centroMin && unirseRapido}
+              <button type="button" onClick={() => mostrarCentro(centroMin)} aria-expanded={!centroMin} aria-label={`${centroMin ? 'Mostrar' : 'Ocultar'} la llamada`} className="grid size-8 place-items-center hover:text-acento-claro focus-visible:text-acento-claro">
+                <IconoPixel nombre={centroMin ? 'flechaAbajo' : 'flechaArriba'} />
+              </button>
+            </div>
+            {!centroMin && (
+              <>
+                <AvisoPresencia ultima={presencia} />
+                <Tablero t={tablero} anfitrionUid={sala.uid} clara={clara} compacto={false} llamada={llamada} medios={medios} alUnirse={() => setUniendoseALlamada(true)} />
+              </>
+            )}
           </div>
-          <div className={`flex min-h-0 flex-col border-t-2 border-texto ${plegado ? '' : 'flex-[3]'}`}>
+          <div className={`flex min-h-0 flex-col border-t-2 border-texto ${plegado ? '' : centroMin ? 'flex-1' : 'flex-[3]'}`}>
             {/* Barra: flecha de plegar, pestañas y «Aa». La pestaña elegida va en morado; plegado, el morado pasa a la flecha y la pestaña queda blanca. */}
             <div className={`flex items-stretch border-b-2 border-texto ${clara ? 'font-sans text-sm font-medium' : 'font-pixel text-[11px] leading-5'}`}>
               <button
@@ -330,6 +388,18 @@ export default function Sala() {
             )}
           </div>
         </div>
+      )}
+      {uniendoseALlamada && (
+        <DialogoLlamada
+          alCerrar={() => {
+            setUniendoseALlamada(false);
+            window.setTimeout(() => (document.getElementById('boton-llamada') ?? document.getElementById('boton-llamada-cabecera'))?.focus(), 0); // el foco vuelve al botón que abrió el diálogo
+          }}
+          alEntrar={(stream) => {
+            setUniendoseALlamada(false);
+            void llamada.entrar(stream);
+          }}
+        />
       )}
       {info && (
         <InfoSala
