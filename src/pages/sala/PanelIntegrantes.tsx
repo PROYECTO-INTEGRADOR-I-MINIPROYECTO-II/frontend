@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Integrante } from '../../realtime/tipos';
 import { IconoPixel } from '../../utils/retro/PixelIcon';
+import type { MedioPunto } from '../../llamada/puntos';
 import type { Tablero } from './useTablero';
 
 // La foto de la persona o, sin ella, su inicial en un círculo. No se puede seleccionar: es una imagen, no texto.
@@ -60,8 +61,11 @@ function Menu({ opciones, alCerrar, clara }: { opciones: { texto: string; alEleg
   );
 }
 
-// Columna de integrantes conectados, con quién es anfitrión y quién eres tú. Enter sobre una persona abre su menú para anclarla al tablero.
-export default function PanelIntegrantes({ integrantes, anfitrionUid, miUid, tablero, clara, entraron, salieron = [] }: {
+const SIN_LLAMADA = new Map<string, MedioPunto>();
+
+// Columna de integrantes conectados, con quién es anfitrión y quién eres tú. Quien está en la llamada lleva un teléfono verde sobre su foto; Enter sobre
+// esa persona abre su menú para anclarla en el tablero (a quien no está en la llamada no hay nada que anclar).
+export default function PanelIntegrantes({ integrantes, anfitrionUid, miUid, tablero, clara, entraron, salieron = [], enLlamada = SIN_LLAMADA }: {
   integrantes: Integrante[];
   anfitrionUid: string;
   miUid?: string;
@@ -71,6 +75,8 @@ export default function PanelIntegrantes({ integrantes, anfitrionUid, miUid, tab
   entraron?: Set<string>;
   /** Acaban de salir: se desvanecen. */
   salieron?: { uid: string; nombre: string }[];
+  /** Quiénes están en la llamada y con qué medios: llevan un teléfono verde sobre su foto, y se pueden anclar en el tablero. */
+  enLlamada?: Map<string, MedioPunto>;
 }) {
   const [abierto, setAbierto] = useState<string | null>(null);
   const disparador = useRef<HTMLButtonElement | null>(null);
@@ -87,31 +93,50 @@ export default function PanelIntegrantes({ integrantes, anfitrionUid, miUid, tab
         const punto = tablero.indiceDe(i.uid);
         const anclado = tablero.anclas[i.uid] === punto && punto >= 0;
         const roles = [i.uid === anfitrionUid && 'Anfitrión', i.uid === miUid && 'Tú'].filter(Boolean).join(' · ');
+        const medio = enLlamada.get(i.uid);
+        const enCall = Boolean(medio); // quien está en la llamada tiene su cuadro en el tablero y se puede anclar
+        const contenido = (
+          <>
+            <span className="relative shrink-0">
+              <Avatar nombre={i.nombre || i.username} foto={i.foto} className="size-9 text-[11px]" />
+              {enCall && (
+                <span aria-hidden="true" className="absolute -right-2 -top-2 grid size-[22px] place-items-center rounded-full border-2 border-fondo bg-exito text-fondo">
+                  <IconoPixel nombre="colgar" escala={1} />
+                </span>
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate">{i.nombre || i.username}</span>
+              {roles && <span className="block text-acento-claro">{roles}</span>}
+              {enCall && <span className="sr-only">En la llamada</span>}
+            </span>
+            {anclado && (
+              <>
+                <IconoPixel nombre="ancla" className="shrink-0 text-acento-claro" />
+                <span className="sr-only">Anclado en el punto {punto + 1}</span>
+              </>
+            )}
+          </>
+        );
         return (
           <li key={i.uid} className={`relative ${entraron?.has(i.uid) ? 'destello-entra' : ''}`}>
-            <button
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={abierto === i.uid}
-              onClick={(e) => {
-                disparador.current = e.currentTarget;
-                setAbierto(abierto === i.uid ? null : i.uid);
-              }}
-              className="flex w-full items-center gap-3 p-2 text-left hover:bg-primario-suave focus-visible:bg-primario-suave"
-            >
-              <Avatar nombre={i.nombre || i.username} foto={i.foto} className="size-9 text-[11px]" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate">{i.nombre || i.username}</span>
-                {roles && <span className="block text-acento-claro">{roles}</span>}
-              </span>
-              {anclado && (
-                <>
-                  <IconoPixel nombre="ancla" className="shrink-0 text-acento-claro" />
-                  <span className="sr-only">Anclado en el punto {punto + 1}</span>
-                </>
-              )}
-            </button>
-            {abierto === i.uid && (
+            {enCall ? (
+              <button
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded={abierto === i.uid}
+                onClick={(e) => {
+                  disparador.current = e.currentTarget;
+                  setAbierto(abierto === i.uid ? null : i.uid);
+                }}
+                className="flex w-full items-center gap-3 p-2 text-left hover:bg-primario-suave focus-visible:bg-primario-suave"
+              >
+                {contenido}
+              </button>
+            ) : (
+              <div className="flex w-full items-center gap-3 p-2">{contenido}</div>
+            )}
+            {enCall && abierto === i.uid && (
               <Menu
                 alCerrar={cerrar}
                 clara={clara}
