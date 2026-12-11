@@ -16,6 +16,8 @@ const base = (extra: Partial<Llamada> = {}): Llamada =>
     alternarEnsordecer: vi.fn(),
     alternarMicrofono: vi.fn(),
     alternarCamara: vi.fn(),
+    alternarPantalla: vi.fn(),
+    aviso: '',
     entrar: vi.fn(),
     salir: vi.fn(),
     ...extra,
@@ -29,11 +31,11 @@ describe('Barra de la llamada', () => {
     expect(alUnirse).toHaveBeenCalled();
   });
 
-  it('dentro hay cuatro controles solo con icono, cada uno con su nombre accesible', () => {
+  it('dentro hay cinco controles solo con icono, cada uno con su nombre accesible', () => {
     render(<BarraLlamada llamada={base()} alUnirse={vi.fn()} compacto={false} />);
     const grupo = screen.getByRole('group', { name: 'Controles de la llamada' });
-    expect(grupo.querySelectorAll('button')).toHaveLength(4);
-    for (const n of ['Ensordecer', 'Silenciar micrófono', 'Apagar cámara', 'Salir de la llamada']) expect(screen.getByRole('button', { name: n })).toBeInTheDocument();
+    expect(grupo.querySelectorAll('button')).toHaveLength(5);
+    for (const n of ['Ensordecer', 'Silenciar micrófono', 'Apagar cámara', 'Compartir pantalla', 'Salir de la llamada']) expect(screen.getByRole('button', { name: n })).toBeInTheDocument();
   });
 
   it('cada control llama a su acción', async () => {
@@ -54,6 +56,22 @@ describe('Barra de la llamada', () => {
     expect(screen.getByRole('button', { name: 'Dejar de ensordecer' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Activar micrófono' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Encender cámara' })).toBeInTheDocument();
+  });
+
+  it('sin soporte para compartir pantalla el botón se ve atenuado pero se puede pulsar para que lo explique', async () => {
+    const l = base();
+    render(<BarraLlamada llamada={l} alUnirse={vi.fn()} compacto={false} />);
+    const boton = screen.getByRole('button', { name: 'Compartir pantalla' });
+    expect(boton).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(boton);
+    expect(l.alternarPantalla).toHaveBeenCalled();
+  });
+
+  it('mientras presentas puedes detenerlo y la cámara queda en pausa', () => {
+    render(<BarraLlamada llamada={base({ local: { stream: null, audio: true, video: false, pantalla: true } })} alUnirse={vi.fn()} compacto={false} />);
+    expect(screen.getByRole('button', { name: 'Dejar de presentar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cámara en pausa mientras presentas' })).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Nadie ve tu pantalla aún');
   });
 
   it('mientras se pide un dispositivo su botón espera', () => {
