@@ -82,3 +82,17 @@ export async function pedirPista(tipo: 'audio' | 'video'): Promise<{ pista: Medi
     return { pista: null, problema: motivo([nombreDe(e)]) };
   }
 }
+
+/** Los navegadores de celular no dejan compartir pantalla (unos no tienen la función y otros la tienen pero siempre falla). */
+export const puedeCompartir = () =>
+  typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getDisplayMedia) && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+/** Abre el selector del navegador y devuelve la pista de la pantalla o ventana elegida (null si se canceló o falló). Sin audio del sistema. */
+export async function pedirPantalla(): Promise<MediaStreamTrack | null> {
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    return stream.getVideoTracks()[0] ?? null;
+  } catch {
+    return null;
+  }
+}

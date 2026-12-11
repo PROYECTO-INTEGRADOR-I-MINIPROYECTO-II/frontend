@@ -5,7 +5,7 @@ import { eliminarSala } from '../../api/salas';
 import { auth } from '../../firebase';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFuentePropia } from '../../hooks/useFuentePropia';
-import { mediosPorUid } from '../../llamada/puntos';
+import { mediosPorUid, presentadorDe } from '../../llamada/puntos';
 import { useLlamada } from '../../llamada/useLlamada';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { IconoPixel } from '../../utils/retro/PixelIcon';
@@ -135,6 +135,8 @@ export default function Sala() {
     if (mostrar) setDerMin(false); // nunca quedan las dos plegadas: el espacio sobrante sería un hueco
   };
   const fueraDeLlamada = llamada.fase === 'fuera';
+  // Con una presentación en pantalla, en el teléfono vertical la llamada gana altura y el chat la cede.
+  const hayPresentacion = presentadorDe(llamada) !== null;
   // Con la llamada plegada, entrar sigue a un clic: teléfono verde en la cabecera (abre el mismo diálogo previo).
   const unirseRapido = fueraDeLlamada && (
     <button
@@ -333,7 +335,7 @@ export default function Sala() {
       ) : (
         // Móvil vertical: tablero arriba; abajo, Chat o Integrantes, que se pliega con la flecha del inicio de la barra.
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className={`relative flex min-h-0 flex-col ${centroMin ? '' : 'flex-[2]'}`}>
+          <div className={`relative flex min-h-0 flex-col ${centroMin ? '' : hayPresentacion ? 'flex-[3]' : 'flex-[2]'}`}>
             <div className={`flex items-center justify-between px-3 py-1 ${clara ? 'font-sans text-sm font-medium' : 'font-pixel text-[11px] leading-5'}`}>
               <h2 className="min-w-0 flex-1 truncate">Llamada{medios.size ? ` (${medios.size})` : ''}</h2>
               {centroMin && unirseRapido}
@@ -348,7 +350,7 @@ export default function Sala() {
               </>
             )}
           </div>
-          <div className={`flex min-h-0 flex-col border-t-2 border-texto ${plegado ? '' : centroMin ? 'flex-1' : 'flex-[3]'}`}>
+          <div className={`flex min-h-0 flex-col border-t-2 border-texto ${plegado ? '' : centroMin ? 'flex-1' : hayPresentacion ? 'flex-[2]' : 'flex-[3]'}`}>
             {/* Barra: flecha de plegar, pestañas y «Aa». La pestaña elegida va en morado; plegado, el morado pasa a la flecha y la pestaña queda blanca. */}
             <div className={`flex items-stretch border-b-2 border-texto ${clara ? 'font-sans text-sm font-medium' : 'font-pixel text-[11px] leading-5'}`}>
               <button

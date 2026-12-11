@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { servidoresIce } from '../api/rtc';
-import { medidos, parar, pedirPista, type Problema } from './medios';
+import { medidos, parar, pedirPantalla, pedirPista, puedeCompartir, type Problema } from './medios';
 
 // Llamada de la sala (US-12, US-09): malla P2P con WebRTC. El servidor de tiempo real solo señaliza (rtc:*, ver el README del backend);
 // el audio y el video van directo entre las personas. Quien entra crea las ofertas hacia quienes ya estaban, así nunca se cruzan dos ofertas.
 // Cada conexión reserva desde el inicio un emisor de audio y uno de video (aunque aún no haya pista): así se puede encender el micrófono o la cámara
-// más tarde con `replaceTrack`, sin renegociar. Los controles (silenciar, cámara, ensordecer) adelantan US-13.
+// más tarde con `replaceTrack`, sin renegociar. Los controles (silenciar, cámara, ensordecer) son US-13.
+// Compartir pantalla (US-14) usa ese mismo emisor de video: la pantalla reemplaza a la cámara y, al detenerla, la cámara vuelve.
 
 export type FaseLlamada = 'fuera' | 'entrando' | 'dentro';
 export type Conexion = 'conectando' | 'conectada' | 'fallida';
@@ -19,13 +20,19 @@ export interface Par {
   foto: string | null;
   audio: boolean;
   video: boolean;
+  /** Está compartiendo su pantalla: lo que llega por su video es la pantalla. */
+  pantalla?: boolean;
+  /** Orden en que empezó a presentar: si hay varias personas presentando se muestra la última. */
+  desde?: number;
   stream: MediaStream | null;
   conexion: Conexion;
 }
 export interface Local {
+  /** Lo propio que se ve: la pantalla mientras se presenta; si no, la cámara. */
   stream: MediaStream | null;
   audio: boolean;
   video: boolean;
+  pantalla?: boolean;
 }
 
 type Tipo = 'audio' | 'video';
@@ -43,6 +50,9 @@ const ICE_POR_DEFECTO: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' 
 const SIN_RESPUESTA = 'El servidor tardó demasiado en responder. Intenta de nuevo.';
 const SIN_CONEXION = 'Sin conexión con la sala. Espera a que se restablezca.';
 const QUE = { audio: 'el micrófono', video: 'la cámara' } as const;
+const ELIGIENDO = 'Elige en el navegador qué pantalla o ventana quieres compartir.';
+const SIN_PANTALLA = 'Este navegador no permite compartir pantalla. Puedes ver lo que presenten los demás.';
+const FALLO_PANTALLA = 'No pudimos compartir tu pantalla. Revisa el permiso del navegador y vuelve a intentarlo.';
 
 const descripcion = (d: RTCSessionDescription | null): RTCSessionDescriptionInit | undefined => (d ? { type: d.type, sdp: d.sdp } : undefined);
 const falla = (tipo: Tipo, problema: Problema | null) =>
@@ -62,7 +72,9 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   const [anuncio, setAnuncio] = useState('');
   const [ensordecido, setEnsordecido] = useState(false);
   /** Mientras se pide un dispositivo (encender micrófono o cámara) el control correspondiente espera. */
-  const [ocupado, setOcupado] = useState<Tipo | null>(null);
+  const [ocupado, setOcupado] = useState<Tipo | 'pantalla' | null>(null);
+  /** Mensaje visible sobre compartir pantalla (eligiendo, sin soporte, dejaste de presentar). */
+  const [aviso, setAviso] = useState('');
   /** Quién está en la llamada ahora mismo, según el servidor, también cuando no se ha entrado a ella. */
   const [presencia, setPresencia] = useState<Participante[]>([]);
 
@@ -77,6 +89,10 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   const baja = useRef<(() => void) | null>(null);
   const turno = useRef(0);
   const sinConexion = useRef(false);
+  /** La pantalla que se está compartiendo (la cámara sigue en `stream`, sin enviarse, para volver a ella). */
+  const pantalla = useRef<{ pista: MediaStreamTrack; vista: MediaStream } | null>(null);
+  const orden = useRef(0);
+  const conOrden = <T extends { pantalla?: boolean }>(p: T) => ({ ...p, desde: p.pantalla ? ++orden.current : undefined });
 
   const cambiarFase = (f: FaseLlamada) => {
     faseRef.current = f;
@@ -87,8 +103,12 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     setPares(paresRef.current);
   };
   const actualizar = (socketId: string, cambios: Partial<Par>) => ponerPares((ps) => ps.map((p) => (p.socketId === socketId ? { ...p, ...cambios } : p)));
-  const estadoLocal = () => medidos(stream.current);
-  const refrescarLocal = () => setLocal({ stream: stream.current, ...estadoLocal() });
+  // Mientras se presenta, la cámara no se ve: se avisa como apagada y con `pantalla`.
+  const estadoLocal = (): Omit<Local, 'stream'> => {
+    const m = medidos(stream.current);
+    return pantalla.current ? { audio: m.audio, video: false, pantalla: true } : m;
+  };
+  const refrescarLocal = () => setLocal({ stream: pantalla.current?.vista ?? stream.current, ...estadoLocal() });
 
   const cerrarEnlace = (id: string) => {
     const e = enlaces.current.get(id);
@@ -107,14 +127,20 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
 
   const senal = (para: string, datos: object) => void obtenerSocket()?.emit('rtc:senal', { salaId, para, ...datos });
 
-  const crearEnlace = (id: string): Enlace => {
+  /** Lo que se envía de cada tipo: por el de video va la pantalla mientras se presenta; si no, la cámara. */
+  const saliente = (tipo: string) =>
+    (tipo === 'video' && pantalla.current ? pantalla.current.pista : stream.current?.getTracks().find((p) => p.kind === tipo)) ?? null;
+
+  // Quien ofrece reserva aquí sus emisores. Quien contesta no puede hacerlo antes de la oferta: los que crea `addTransceiver` no se asocian a
+  // ella, y la cámara o la pantalla que se encendieran después saldrían por un emisor que nadie negoció (usa `responderCon`).
+  const crearEnlace = (id: string, ofrece: boolean): Enlace => {
     const pc = new RTCPeerConnection({ iceServers: ice.current });
     const enlace: Enlace = { pc, listo: false };
     enlaces.current.set(id, enlace);
-    const propio = stream.current;
-    for (const tipo of ['audio', 'video'] as const) {
-      const pista = propio?.getTracks().find((p) => p.kind === tipo);
-      if (pista && propio) pc.addTrack(pista, propio);
+    for (const tipo of ofrece ? (['audio', 'video'] as const) : []) {
+      const pista = saliente(tipo);
+      const flujo = stream.current ?? pantalla.current?.vista;
+      if (pista && flujo) pc.addTrack(pista, flujo);
       else pc.addTransceiver(tipo, { direction: 'sendrecv' }); // sin pista por ahora: queda listo para enviar cuando se encienda
     }
     pc.onicecandidate = (e) => {
@@ -136,6 +162,15 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     return enlace;
   };
 
+  /** Deja los emisores que trae la oferta enviando en los dos sentidos, con lo que haya ahora. */
+  const responderCon = async (pc: RTCPeerConnection) => {
+    for (const t of pc.getTransceivers()) {
+      t.direction = 'sendrecv';
+      const pista = saliente(t.receiver.track.kind);
+      if (pista) await t.sender.replaceTrack(pista);
+    }
+  };
+
   const aplicarPendientes = async (id: string, enlace: Enlace) => {
     enlace.listo = true;
     const candidatos = pendientes.current.get(id) ?? [];
@@ -144,7 +179,7 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   };
 
   const ofrecer = async (id: string) => {
-    const enlace = crearEnlace(id);
+    const enlace = crearEnlace(id, true);
     try {
       await enlace.pc.setLocalDescription(await enlace.pc.createOffer());
       senal(id, { descripcion: descripcion(enlace.pc.localDescription) });
@@ -158,8 +193,9 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     try {
       if (d?.type === 'offer') {
         cerrarEnlace(de);
-        const enlace = crearEnlace(de);
+        const enlace = crearEnlace(de, false);
         await enlace.pc.setRemoteDescription(d);
+        await responderCon(enlace.pc);
         await aplicarPendientes(de, enlace);
         await enlace.pc.setLocalDescription(await enlace.pc.createAnswer());
         senal(de, { descripcion: descripcion(enlace.pc.localDescription) });
@@ -182,7 +218,7 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     const nuevo = (p: ParNuevo & { salaId: string }) => {
       if (p.salaId !== salaId || faseRef.current === 'fuera') return;
       const { salaId: _s, ...par } = p;
-      ponerPares((ps) => [...ps.filter((x) => x.socketId !== par.socketId), { ...par, stream: null, conexion: 'conectando' }]);
+      ponerPares((ps) => [...ps.filter((x) => x.socketId !== par.socketId), { ...conOrden(par), stream: null, conexion: 'conectando' }]);
       setAnuncio(`${par.nombre} se unió a la llamada.`);
     };
     const salio = (p: { salaId: string; socketId: string; nombre?: string }) => {
@@ -193,12 +229,15 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
       ponerPares((ps) => ps.filter((x) => x.socketId !== p.socketId));
       if (par) setAnuncio(`${par.nombre} salió de la llamada.`);
     };
-    const medios = (p: { salaId: string; socketId: string; audio: boolean; video: boolean }) => {
+    const medios = (p: { salaId: string; socketId: string; audio: boolean; video: boolean; pantalla?: boolean }) => {
       if (p.salaId !== salaId) return;
       const par = paresRef.current.find((x) => x.socketId === p.socketId);
       if (!par) return;
-      actualizar(p.socketId, { audio: p.audio, video: p.video });
-      if (par.audio !== p.audio) setAnuncio(`${par.nombre} ${p.audio ? 'activó' : 'apagó'} el micrófono.`);
+      const presenta = Boolean(p.pantalla);
+      const cambia = Boolean(par.pantalla) !== presenta;
+      actualizar(p.socketId, { audio: p.audio, video: p.video, ...(cambia && conOrden({ pantalla: presenta })) });
+      if (cambia) setAnuncio(`${par.nombre} ${presenta ? 'empezó a presentar' : 'dejó de presentar'}.`);
+      else if (par.audio !== p.audio) setAnuncio(`${par.nombre} ${p.audio ? 'activó' : 'apagó'} el micrófono.`);
       else if (par.video !== p.video) setAnuncio(`${par.nombre} ${p.video ? 'encendió' : 'apagó'} la cámara.`);
     };
     s.on('rtc:par-nuevo', nuevo);
@@ -219,12 +258,20 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
       s.timeout(8000).emit('rtc:unirse', { salaId, ...estadoLocal() }, (err: Error | null, res?: Respuesta<{ pares: ParNuevo[] }>) => {
         if (err) return rechazar(new Error(SIN_RESPUESTA));
         if (res?.error || !res?.pares) return rechazar(new Error(res?.error?.message ?? 'No pudimos entrar a la llamada.'));
-        const lista: Par[] = res.pares.map((p) => ({ ...p, stream: null, conexion: 'conectando' }));
+        const lista: Par[] = res.pares.map((p) => ({ ...conOrden(p), stream: null, conexion: 'conectando' }));
         ponerPares(() => lista);
         for (const p of lista) void ofrecer(p.socketId);
         resolver(lista);
       });
     });
+
+  const soltarPantalla = () => {
+    const p = pantalla.current;
+    if (!p) return;
+    pantalla.current = null;
+    p.pista.onended = null;
+    p.pista.stop();
+  };
 
   /** Deja todo como antes de entrar: cierra las conexiones, apaga la cámara y el micrófono y quita los oyentes. */
   const liberar = () => {
@@ -234,6 +281,8 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     cerrarEnlaces();
     parar(stream.current);
     stream.current = null;
+    soltarPantalla();
+    setAviso('');
     sinConexion.current = false;
     paresRef.current = [];
     setPares([]);
@@ -266,7 +315,8 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
       const lista = await unirse(s);
       if (turno.current !== mio) return;
       cambiarFase('dentro');
-      setAnuncio(lista.length === 0 ? 'Entraste a la llamada. Aún no hay nadie más.' : `Entraste a la llamada con ${lista.length} ${lista.length === 1 ? 'persona' : 'personas'}.`);
+      const quien = lista.find((p) => p.pantalla);
+      setAnuncio(lista.length === 0 ? 'Entraste a la llamada. Aún no hay nadie más.' : `Entraste a la llamada con ${lista.length} ${lista.length === 1 ? 'persona' : 'personas'}.${quien ? ` ${quien.nombre} está presentando.` : ''}`);
     } catch (e) {
       if (turno.current !== mio) return;
       liberar();
@@ -301,6 +351,7 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   /** Silencia o reactiva el micrófono sin salir de la llamada. Si no había micrófono al entrar, intenta encenderlo. */
   const alternarMicrofono = async () => {
     if (faseRef.current !== 'dentro' || ocupado) return;
+    setAviso('');
     const pista = stream.current?.getAudioTracks().find((p) => p.readyState === 'live');
     if (pista) {
       pista.enabled = !pista.enabled;
@@ -322,7 +373,8 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
 
   /** Apaga (suelta) o enciende la cámara sin salir de la llamada. Apagada, la luz de la cámara se apaga de verdad. */
   const alternarCamara = async () => {
-    if (faseRef.current !== 'dentro' || ocupado) return;
+    if (faseRef.current !== 'dentro' || ocupado || pantalla.current) return;
+    setAviso('');
     const pista = stream.current?.getVideoTracks().find((p) => p.readyState === 'live');
     if (pista) {
       pista.stop();
@@ -341,6 +393,42 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     reconstruir([...(stream.current?.getTracks() ?? []), nueva]);
     reemplazar('video', nueva);
     setAnuncio('Encendiste tu cámara.');
+    publicarMedios();
+  };
+
+  /** Detiene la presentación (desde la aplicación o desde la barra del navegador) y vuelve a enviar la cámara, si estaba encendida. */
+  const dejarDePresentar = () => {
+    if (!pantalla.current) return;
+    soltarPantalla();
+    const camara = stream.current?.getVideoTracks().find((p) => p.readyState === 'live') ?? null;
+    reemplazar('video', camara);
+    const texto = camara ? 'Dejaste de presentar. Volvió tu cámara.' : 'Dejaste de presentar.';
+    setAviso(texto);
+    setAnuncio(texto);
+    publicarMedios();
+  };
+
+  /** Comparte la pantalla o deja de compartirla (US-14). */
+  const alternarPantalla = async () => {
+    if (faseRef.current !== 'dentro' || ocupado) return;
+    if (pantalla.current) return dejarDePresentar();
+    setError('');
+    if (!puedeCompartir()) {
+      setAviso(SIN_PANTALLA);
+      return setAnuncio(SIN_PANTALLA);
+    }
+    setOcupado('pantalla');
+    setAviso(ELIGIENDO);
+    const mio = turno.current;
+    const pista = await pedirPantalla();
+    if (turno.current !== mio) return pista?.stop();
+    setOcupado(null);
+    setAviso('');
+    if (!pista) return setError(FALLO_PANTALLA);
+    pantalla.current = { pista, vista: new MediaStream([pista]) };
+    pista.onended = dejarDePresentar;
+    reemplazar('video', pista);
+    setAnuncio('Estás presentando.');
     publicarMedios();
   };
 
@@ -410,7 +498,7 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   }, [activa]);
   useEffect(() => () => liberarRef.current(), [salaId]);
 
-  return { fase, pares, local, presencia, error, anuncio, ensordecido, ocupado, alternarEnsordecer, alternarMicrofono, alternarCamara, entrar, salir };
+  return { fase, pares, local, presencia, error, aviso, anuncio, ensordecido, ocupado, alternarEnsordecer, alternarMicrofono, alternarCamara, alternarPantalla, entrar, salir };
 }
 
 export type Llamada = ReturnType<typeof useLlamada>;
