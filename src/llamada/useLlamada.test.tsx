@@ -332,20 +332,6 @@ describe('controles de la llamada (adelanta US-13)', () => {
     expect(r.result.current.local).toMatchObject({ audio: true, video: false });
   });
 
-  it('quien contesta sin cámara usa el emisor de la oferta: la que encienda después sí llega', async () => {
-    respuestas.set('rtc:unirse', { pares: [] });
-    const nueva = pista('video');
-    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [nueva] }) } });
-    const r = montar();
-    await entrar(r, streamDe('audio'));
-    await desdeElServidor('rtc:par-nuevo', { salaId: 'S1', ...beto });
-    await desdeElServidor('rtc:senal', { salaId: 'S1', de: 'B', descripcion: { type: 'offer', sdp: 'x' } });
-    const { transceptores } = ConexionFalsa.todas[0];
-    expect(transceptores.map((t) => [t.kind, t.direction])).toEqual([['audio', 'sendrecv'], ['video', 'sendrecv']]);
-    await act(async () => r.result.current.alternarCamara());
-    expect(transceptores[1].sender.track).toBe(nueva);
-  });
-
   it('si no hay permiso para la cámara lo explica y no cambia nada', async () => {
     respuestas.set('rtc:unirse', { pares: [] });
     vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockRejectedValue(new DOMException('x', 'NotAllowedError')) } });
@@ -421,5 +407,116 @@ describe('la llamada vista desde la sala sin haberse unido', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('compartir pantalla (US-14)', () => {
+  const emisor = () => ConexionFalsa.todas[0].transceptores.find((t) => t.kind === 'video')!.sender;
+  const pantallaFalsa = () => Object.assign(pista('video'), { onended: null as null | (() => void) });
+  const conPantalla = (resultado: unknown) => {
+    const getDisplayMedia = resultado instanceof DOMException ? vi.fn().mockRejectedValue(resultado) : vi.fn().mockResolvedValue({ getVideoTracks: () => [resultado] });
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (X11; Linux x86_64)', mediaDevices: { getDisplayMedia } });
+    return getDisplayMedia;
+  };
+  const dentro = async (stream: MediaStream | null) => {
+    respuestas.set('rtc:unirse', { pares: [ana] });
+    const r = montar();
+    await entrar(r, stream);
+    return r;
+  };
+
+  it('la pantalla reemplaza a la cámara sin renegociar y se avisa a los demás', async () => {
+    const pantalla = pantallaFalsa();
+    conPantalla(pantalla);
+    const stream = streamDe('audio', 'video');
+    const r = await dentro(stream);
+    await act(async () => void (await r.result.current.alternarPantalla()));
+    expect(emisor().replaceTrack).toHaveBeenLastCalledWith(pantalla);
+    expect(enviados('rtc:medios').at(-1)).toEqual({ salaId: 'S1', audio: true, video: false, pantalla: true });
+    expect(enviados('rtc:senal')).toHaveLength(1);
+    expect(stream.pistas[1].stop).not.toHaveBeenCalled();
+    expect(r.result.current.local).toMatchObject({ pantalla: true });
+    expect(r.result.current.anuncio).toBe('Estás presentando.');
+  });
+
+  it('al detenerla desde la aplicación o desde el navegador vuelve la cámara', async () => {
+    for (const desdeElNavegador of [false, true]) {
+      ConexionFalsa.todas.length = 0;
+      emitidos.length = 0;
+      const pantalla = pantallaFalsa();
+      conPantalla(pantalla);
+      const stream = streamDe('audio', 'video');
+      const camara = stream.pistas[1];
+      const r = await dentro(stream);
+      await act(async () => void (await r.result.current.alternarPantalla()));
+      await act(async () => void (desdeElNavegador ? pantalla.onended!() : await r.result.current.alternarPantalla()));
+      expect(emisor().replaceTrack).toHaveBeenLastCalledWith(camara);
+      expect(pantalla.stop).toHaveBeenCalled();
+      expect(enviados('rtc:medios').at(-1)).toEqual({ salaId: 'S1', audio: true, video: true });
+      expect(r.result.current.aviso).toBe('Dejaste de presentar. Volvió tu cámara.');
+      r.unmount();
+    }
+  });
+
+  it('quien entra después recibe la pantalla y no la cámara', async () => {
+    const pantalla = pantallaFalsa();
+    conPantalla(pantalla);
+    const r = await dentro(null);
+    await act(async () => void (await r.result.current.alternarPantalla()));
+    await desdeElServidor('rtc:par-nuevo', { salaId: 'S1', ...beto });
+    await desdeElServidor('rtc:senal', { salaId: 'S1', de: 'B', descripcion: { type: 'offer', sdp: 'x' } });
+    expect(ConexionFalsa.todas[1].transceptores.map((t) => t.sender.track)).toEqual([null, pantalla]);
+  });
+
+  it('quien contesta sin cámara usa el emisor de la oferta: lo que comparta después sí llega', async () => {
+    const pantalla = pantallaFalsa();
+    conPantalla(pantalla);
+    respuestas.set('rtc:unirse', { pares: [] });
+    const r = montar();
+    await entrar(r, streamDe('audio'));
+    await desdeElServidor('rtc:par-nuevo', { salaId: 'S1', ...beto });
+    await desdeElServidor('rtc:senal', { salaId: 'S1', de: 'B', descripcion: { type: 'offer', sdp: 'x' } });
+    const { transceptores } = ConexionFalsa.todas[0];
+    expect(transceptores.map((t) => [t.kind, t.direction])).toEqual([['audio', 'sendrecv'], ['video', 'sendrecv']]);
+    await act(async () => void (await r.result.current.alternarPantalla()));
+    expect(transceptores[1].sender.track).toBe(pantalla);
+  });
+
+  it('muestra quién presenta y lo anuncia al empezar y al terminar', async () => {
+    const r = await dentro(null);
+    await desdeElServidor('rtc:medios', { salaId: 'S1', socketId: 'A', uid: 'ua', audio: true, video: false, pantalla: true });
+    expect(r.result.current.pares[0].pantalla).toBe(true);
+    expect(r.result.current.anuncio).toBe('Ana empezó a presentar.');
+    await desdeElServidor('rtc:medios', { salaId: 'S1', socketId: 'A', uid: 'ua', audio: true, video: true });
+    expect(r.result.current.pares[0].pantalla).toBe(false);
+    expect(r.result.current.anuncio).toBe('Ana dejó de presentar.');
+  });
+
+  it('si se cancela o falla el selector lo explica y no cambia nada', async () => {
+    conPantalla(new DOMException('x', 'NotAllowedError'));
+    const r = await dentro(streamDe('audio', 'video'));
+    await act(async () => void (await r.result.current.alternarPantalla()));
+    expect(r.result.current.error).toContain('No pudimos compartir tu pantalla');
+    expect(enviados('rtc:medios')).toEqual([]);
+    expect(r.result.current.ocupado).toBeNull();
+  });
+
+  it('en el celular explica que no se puede, sin abrir el selector', async () => {
+    const getDisplayMedia = conPantalla(pantallaFalsa());
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Linux; Android 14)', mediaDevices: { getDisplayMedia } });
+    const r = await dentro(null);
+    await act(async () => void (await r.result.current.alternarPantalla()));
+    expect(getDisplayMedia).not.toHaveBeenCalled();
+    expect(r.result.current.aviso).toContain('no permite compartir pantalla');
+  });
+
+  it('al salir de la llamada deja de capturar la pantalla', async () => {
+    const pantalla = pantallaFalsa();
+    conPantalla(pantalla);
+    const r = await dentro(streamDe('audio'));
+    await act(async () => void (await r.result.current.alternarPantalla()));
+    act(() => r.result.current.salir());
+    expect(pantalla.stop).toHaveBeenCalled();
+    expect(r.result.current.local).toBeNull();
   });
 });
