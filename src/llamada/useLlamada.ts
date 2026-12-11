@@ -107,14 +107,18 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
 
   const senal = (para: string, datos: object) => void obtenerSocket()?.emit('rtc:senal', { salaId, para, ...datos });
 
-  const crearEnlace = (id: string): Enlace => {
+  /** La pista propia que se envía de ese tipo, si la hay. */
+  const saliente = (tipo: string) => stream.current?.getTracks().find((p) => p.kind === tipo) ?? null;
+
+  // Quien ofrece reserva aquí sus emisores. Quien contesta no puede hacerlo antes de la oferta: los que crea `addTransceiver` no se asocian a
+  // ella, y la cámara o el micrófono que se encendieran después saldrían por un emisor que nadie negoció (usa `responderCon`).
+  const crearEnlace = (id: string, ofrece: boolean): Enlace => {
     const pc = new RTCPeerConnection({ iceServers: ice.current });
     const enlace: Enlace = { pc, listo: false };
     enlaces.current.set(id, enlace);
-    const propio = stream.current;
-    for (const tipo of ['audio', 'video'] as const) {
-      const pista = propio?.getTracks().find((p) => p.kind === tipo);
-      if (pista && propio) pc.addTrack(pista, propio);
+    for (const tipo of ofrece ? (['audio', 'video'] as const) : []) {
+      const pista = saliente(tipo);
+      if (pista && stream.current) pc.addTrack(pista, stream.current);
       else pc.addTransceiver(tipo, { direction: 'sendrecv' }); // sin pista por ahora: queda listo para enviar cuando se encienda
     }
     pc.onicecandidate = (e) => {
@@ -136,6 +140,15 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     return enlace;
   };
 
+  /** Deja los emisores que trae la oferta enviando en los dos sentidos, con lo que haya ahora. */
+  const responderCon = async (pc: RTCPeerConnection) => {
+    for (const t of pc.getTransceivers()) {
+      t.direction = 'sendrecv';
+      const pista = saliente(t.receiver.track.kind);
+      if (pista) await t.sender.replaceTrack(pista);
+    }
+  };
+
   const aplicarPendientes = async (id: string, enlace: Enlace) => {
     enlace.listo = true;
     const candidatos = pendientes.current.get(id) ?? [];
@@ -144,7 +157,7 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   };
 
   const ofrecer = async (id: string) => {
-    const enlace = crearEnlace(id);
+    const enlace = crearEnlace(id, true);
     try {
       await enlace.pc.setLocalDescription(await enlace.pc.createOffer());
       senal(id, { descripcion: descripcion(enlace.pc.localDescription) });
@@ -158,8 +171,9 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     try {
       if (d?.type === 'offer') {
         cerrarEnlace(de);
-        const enlace = crearEnlace(de);
+        const enlace = crearEnlace(de, false);
         await enlace.pc.setRemoteDescription(d);
+        await responderCon(enlace.pc);
         await aplicarPendientes(de, enlace);
         await enlace.pc.setLocalDescription(await enlace.pc.createAnswer());
         senal(de, { descripcion: descripcion(enlace.pc.localDescription) });

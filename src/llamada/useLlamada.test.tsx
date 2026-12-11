@@ -48,8 +48,9 @@ class ConexionFalsa {
   constructor(public config: unknown) {
     ConexionFalsa.todas.push(this);
   }
-  private nuevo(kind: string, track: unknown) {
-    this.transceptores.push({ kind, direction: 'sendrecv', sender: { track, replaceTrack: vi.fn(async () => undefined) }, receiver: { track: { kind } } });
+  private nuevo(kind: string, track: unknown, direction = 'sendrecv') {
+    const sender = { track, replaceTrack: vi.fn(async (p: unknown) => void (sender.track = p)) };
+    this.transceptores.push({ kind, direction, sender, receiver: { track: { kind } } });
   }
   addTrack(p: { kind: string }) {
     this.pistas.push(p);
@@ -63,7 +64,11 @@ class ConexionFalsa {
   createOffer = async () => ({ type: 'offer', sdp: 'oferta' });
   createAnswer = async () => ({ type: 'answer', sdp: 'respuesta' });
   setLocalDescription = async (d: RTCSessionDescriptionInit) => void (this.localDescription = d);
-  setRemoteDescription = async (d: RTCSessionDescriptionInit) => void (this.remoteDescription = d);
+  // Como el navegador: al aplicar una oferta aparecen, solo para recibir, los transceptores que no había creado `addTrack`.
+  setRemoteDescription = async (d: RTCSessionDescriptionInit) => {
+    this.remoteDescription = d;
+    if (d.type === 'offer') for (const kind of ['audio', 'video']) if (!this.transceptores.some((t) => t.kind === kind)) this.nuevo(kind, null, 'recvonly');
+  };
   addIceCandidate = async (c: unknown) => void this.candidatos.push(c);
   close() {
     this.cerrada = true;
@@ -325,6 +330,20 @@ describe('controles de la llamada (adelanta US-13)', () => {
     await act(async () => r.result.current.alternarMicrofono());
     expect(medios()).toEqual([{ salaId: 'S1', audio: true, video: false }]);
     expect(r.result.current.local).toMatchObject({ audio: true, video: false });
+  });
+
+  it('quien contesta sin cámara usa el emisor de la oferta: la que encienda después sí llega', async () => {
+    respuestas.set('rtc:unirse', { pares: [] });
+    const nueva = pista('video');
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [nueva] }) } });
+    const r = montar();
+    await entrar(r, streamDe('audio'));
+    await desdeElServidor('rtc:par-nuevo', { salaId: 'S1', ...beto });
+    await desdeElServidor('rtc:senal', { salaId: 'S1', de: 'B', descripcion: { type: 'offer', sdp: 'x' } });
+    const { transceptores } = ConexionFalsa.todas[0];
+    expect(transceptores.map((t) => [t.kind, t.direction])).toEqual([['audio', 'sendrecv'], ['video', 'sendrecv']]);
+    await act(async () => r.result.current.alternarCamara());
+    expect(transceptores[1].sender.track).toBe(nueva);
   });
 
   it('si no hay permiso para la cámara lo explica y no cambia nada', async () => {
