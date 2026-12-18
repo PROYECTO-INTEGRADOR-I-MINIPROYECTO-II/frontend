@@ -45,7 +45,7 @@ function Punto({ i, persona, anfitrionUid, anclada, grande = false, miniatura = 
           {medio?.pantalla && <IconoPixel nombre="presentar" escala={grande ? 5 : 2} className="text-exito" />}
         </span>
       )}
-      {medio && <IndicadorMedios audio={medio.audio} video={medio.video} className="absolute left-2 top-2" />}
+      {medio && <IndicadorMedios audio={medio.audio} video={medio.video} ensordecido={medio.ensordecido} className="absolute left-2 top-2" />}
       <span className="absolute bottom-2 left-3 right-3 flex">
         <span className="flex min-w-0 items-center gap-2 bg-fondo/75 px-2">
           <span className="truncate">{nombre}</span>

@@ -26,6 +26,15 @@ describe('medios por persona (US-09)', () => {
     expect(mapa.has('beto')).toBe(false); // dentro mandan las conexiones reales
   });
 
+  it('quien se ensordece se ve así, dentro y fuera de la llamada, y se dice en voz alta (H-07)', () => {
+    const dentro = mediosPorUid({ fase: 'dentro', pares: [par('ana', { ensordecido: true })], local: null, presencia: [] }, 'yo');
+    expect(dentro.get('ana')).toMatchObject({ ensordecido: true });
+    const fuera = mediosPorUid({ fase: 'fuera', pares: [], local: null, presencia: [part('ana', { ensordecido: true })] }, 'yo');
+    expect(fuera.get('ana')).toMatchObject({ ensordecido: true });
+    expect(estadoDe(dentro.get('ana'))).toContain(', ensordecido');
+    expect(estadoDe(mediosPorUid({ fase: 'dentro', pares: [par('beto')], local: null, presencia: [] }, 'yo').get('beto'))).not.toContain('ensordecido');
+  });
+
   it('el estado se dice en voz alta; al espectador se le avisa que debe unirse para ver la cámara', () => {
     const medio = { stream: null, mio: false, conexion: 'conectada' as const, espectador: false };
     expect(estadoDe({ ...medio, audio: false, video: true })).toBe('micrófono apagado, cámara encendida');

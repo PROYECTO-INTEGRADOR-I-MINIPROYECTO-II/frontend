@@ -22,6 +22,8 @@ export interface Par {
   video: boolean;
   /** Está compartiendo su pantalla: lo que llega por su video es la pantalla. */
   pantalla?: boolean;
+  /** Dejó de escuchar a los demás: los otros lo ven con los audífonos tachados. */
+  ensordecido?: boolean;
   /** Orden en que empezó a presentar: si hay varias personas presentando se muestra la última. */
   desde?: number;
   stream: MediaStream | null;
@@ -33,6 +35,7 @@ export interface Local {
   audio: boolean;
   video: boolean;
   pantalla?: boolean;
+  ensordecido?: boolean;
 }
 
 type Tipo = 'audio' | 'video';
@@ -71,6 +74,7 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   const [error, setError] = useState('');
   const [anuncio, setAnuncio] = useState('');
   const [ensordecido, setEnsordecido] = useState(false);
+  const ensordecidoRef = useRef(false);
   /** Mientras se pide un dispositivo (encender micrófono o cámara) el control correspondiente espera. */
   const [ocupado, setOcupado] = useState<Tipo | 'pantalla' | null>(null);
   /** Mensaje visible sobre compartir pantalla (eligiendo, sin soporte, dejaste de presentar). */
@@ -106,7 +110,9 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
   // Mientras se presenta, la cámara no se ve: se avisa como apagada y con `pantalla`.
   const estadoLocal = (): Omit<Local, 'stream'> => {
     const m = medidos(stream.current);
-    return pantalla.current ? { audio: m.audio, video: false, pantalla: true } : m;
+    // Solo se envía cuando es cierto: el servidor toma `false` si se omite.
+    const ens = ensordecidoRef.current ? { ensordecido: true } : {};
+    return pantalla.current ? { audio: m.audio, video: false, pantalla: true, ...ens } : { ...m, ...ens };
   };
   const refrescarLocal = () => setLocal({ stream: pantalla.current?.vista ?? stream.current, ...estadoLocal() });
 
@@ -229,16 +235,17 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
       ponerPares((ps) => ps.filter((x) => x.socketId !== p.socketId));
       if (par) setAnuncio(`${par.nombre} salió de la llamada.`);
     };
-    const medios = (p: { salaId: string; socketId: string; audio: boolean; video: boolean; pantalla?: boolean }) => {
+    const medios = (p: { salaId: string; socketId: string; audio: boolean; video: boolean; pantalla?: boolean; ensordecido?: boolean }) => {
       if (p.salaId !== salaId) return;
       const par = paresRef.current.find((x) => x.socketId === p.socketId);
       if (!par) return;
       const presenta = Boolean(p.pantalla);
       const cambia = Boolean(par.pantalla) !== presenta;
-      actualizar(p.socketId, { audio: p.audio, video: p.video, ...(cambia && conOrden({ pantalla: presenta })) });
+      actualizar(p.socketId, { audio: p.audio, video: p.video, ensordecido: Boolean(p.ensordecido), ...(cambia && conOrden({ pantalla: presenta })) });
       if (cambia) setAnuncio(`${par.nombre} ${presenta ? 'empezó a presentar' : 'dejó de presentar'}.`);
       else if (par.audio !== p.audio) setAnuncio(`${par.nombre} ${p.audio ? 'activó' : 'apagó'} el micrófono.`);
       else if (par.video !== p.video) setAnuncio(`${par.nombre} ${p.video ? 'encendió' : 'apagó'} la cámara.`);
+      else if (Boolean(par.ensordecido) !== Boolean(p.ensordecido)) setAnuncio(`${par.nombre} ${p.ensordecido ? 'se ensordeció: no escucha a los demás' : 'volvió a escuchar a los demás'}.`);
     };
     s.on('rtc:par-nuevo', nuevo);
     s.on('rtc:par-salio', salio);
@@ -432,10 +439,12 @@ export function useLlamada({ salaId, obtenerSocket, conectado, activa }: { salaI
     publicarMedios();
   };
 
-  /** Ensordecer: dejar de oír a los demás. Es solo para uno mismo; no se avisa a nadie. */
+  /** Ensordecer: dejar de oír a los demás. Los demás lo ven con los audífonos tachados (se publica con los medios). */
   const alternarEnsordecer = () => {
     setAnuncio(ensordecido ? 'Volviste a escuchar a los demás.' : 'Ensordeciste la llamada: ya no escuchas a los demás.');
+    ensordecidoRef.current = !ensordecido;
     setEnsordecido(!ensordecido);
+    if (faseRef.current === 'dentro') publicarMedios();
   };
 
   // Sin conexión con la sala se cierran las conexiones (el servidor ya nos sacó de la llamada); al volver se reentra con lo mismo.

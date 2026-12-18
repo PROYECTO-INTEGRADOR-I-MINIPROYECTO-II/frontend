@@ -110,6 +110,15 @@ export default function PanelIntegrantes({ integrantes, anfitrionUid, miUid, tab
               {roles && <span className="block text-acento-claro">{roles}</span>}
               {enCall && <span className="sr-only">En la llamada</span>}
             </span>
+            {medio?.ensordecido && (
+              <>
+                <span aria-hidden="true" title="Ensordecido: no escucha a los demás" className="relative grid size-6 shrink-0 place-items-center text-error">
+                  <IconoPixel nombre="audifonos" />
+                  <span className="absolute inset-x-0 top-1/2 h-0.5 -rotate-45 bg-error" />
+                </span>
+                <span className="sr-only">Ensordecido</span>
+              </>
+            )}
             {anclado && (
               <>
                 <IconoPixel nombre="ancla" className="shrink-0 text-acento-claro" />
