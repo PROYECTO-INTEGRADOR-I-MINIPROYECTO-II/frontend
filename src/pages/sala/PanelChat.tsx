@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type FormEvent } from 'react';
 import { MENSAJE_MAX, type Mensaje, type Novedad } from '../../realtime/tipos';
 import { IconoPixel } from '../../utils/retro/PixelIcon';
 
@@ -6,6 +6,8 @@ const HORA = new Intl.DateTimeFormat('es', { timeStyle: 'short' });
 const SIN_ENTRADAS: Novedad[] = [];
 
 type Linea = { clave: string; creado: string; mensaje?: Mensaje; entrada?: Novedad };
+/** Un mensaje que ya salió del campo pero aún no está confirmado: «enviando» o «no se envió». */
+type Pendiente = { id: number; texto: string; motivo?: string };
 
 interface Props {
   mensajes: Mensaje[];
@@ -26,8 +28,9 @@ interface Props {
 export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, conectado, enviar, clara, hayMas, anteriores, cargarAnteriores }: Props) {
   const fuente = clara ? 'font-sans text-sm' : 'font-pixel text-[11px] leading-5';
   const [texto, setTexto] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [pendientes, setPendientes] = useState<Pendiente[]>([]);
+  const [recortado, setRecortado] = useState(false);
+  const consecutivo = useRef(0);
   const [nuevos, setNuevos] = useState(0);
   const lista = useRef<HTMLOListElement>(null);
   const alFinal = useRef(true);
@@ -85,20 +88,40 @@ export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, co
     return () => o.disconnect();
   }, []);
 
-  async function alEnviar(e: FormEvent) {
+  // El campo se vacía en el mismo instante del envío (no cuando responde el servidor): así lo que se escriba después es del mensaje
+  // siguiente y no se pierde. Cada mensaje queda como «enviando» y, si falla, como «no se envió» con su reintento.
+  async function mandar(id: number, limpio: string) {
+    const motivo = await enviar(limpio);
+    setPendientes((p) => (motivo ? p.map((x) => (x.id === id ? { ...x, motivo } : x)) : p.filter((x) => x.id !== id)));
+  }
+
+  function alEnviar(e: FormEvent) {
     e.preventDefault();
     const limpio = texto.trim();
-    if (!limpio || enviando) return;
-    setError(null);
-    setEnviando(true);
-    const motivo = await enviar(limpio);
-    setEnviando(false);
-    setError(motivo);
-    if (!motivo) {
-      setTexto('');
-      bajar();
-    }
+    if (!limpio || !conectado) return;
+    const id = ++consecutivo.current;
+    setTexto('');
+    setRecortado(false);
+    setPendientes((p) => [...p, { id, texto: limpio }]);
+    bajar();
+    void mandar(id, limpio);
   }
+
+  function reintentar(id: number, limpio: string) {
+    setPendientes((p) => p.map((x) => (x.id === id ? { id, texto: limpio } : x)));
+    void mandar(id, limpio);
+  }
+
+  // Un texto pegado de más se recorta al llegar al límite: se avisa en lugar de perder el final sin decir nada.
+  function alPegar(e: ClipboardEvent<HTMLInputElement>) {
+    const el = e.currentTarget;
+    const pegado = e.clipboardData.getData('text');
+    const resultante = el.value.length - (el.selectionEnd! - el.selectionStart!) + pegado.length;
+    setRecortado(resultante > MENSAJE_MAX);
+  }
+
+  const restantes = MENSAJE_MAX - texto.length;
+  const cercaDelLimite = restantes <= 100;
 
   const lineas: Linea[] = [
     ...mensajes.map((m) => ({ clave: m.id, creado: m.creado, mensaje: m })),
@@ -160,6 +183,23 @@ export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, co
             </li>
           ),
         )}
+        {pendientes.map((p) => (
+          <li key={`pendiente-${p.id}`} className={p.motivo ? '' : 'opacity-60'}>
+            <p className="flex items-baseline gap-2">
+              <span className={`${clara ? 'font-semibold' : ''} text-acento-claro`}>Tú</span>
+              <span className={`text-xs ${p.motivo ? 'text-error' : 'text-texto-secundario'}`}>{p.motivo ? 'No se envió' : 'Enviando…'}</span>
+            </p>
+            <p className="mt-1 break-words whitespace-pre-wrap">{p.texto}</p>
+            {p.motivo && (
+              <p className="mt-1 text-xs text-error">
+                <span role="alert">{p.motivo} </span>
+                <button type="button" disabled={!conectado} onClick={() => reintentar(p.id, p.texto)} className="underline underline-offset-4 disabled:opacity-50">Reintentar</button>
+                <span aria-hidden="true"> · </span>
+                <button type="button" onClick={() => setPendientes((x) => x.filter((y) => y.id !== p.id))} className="underline underline-offset-4">Descartar</button>
+              </p>
+            )}
+          </li>
+        ))}
       </ol>
       {nuevos > 0 && (
         <button type="button" onClick={bajar} className="w-full bg-texto px-3 py-2 text-center font-pixel text-[11px] uppercase leading-5 text-fondo">
@@ -175,33 +215,29 @@ export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, co
             value={texto}
             onChange={(e) => {
               setTexto(e.target.value);
-              setError(null);
+              if (recortado && e.target.value.length < MENSAJE_MAX) setRecortado(false);
             }}
+            onPaste={alPegar}
             maxLength={MENSAJE_MAX}
             autoComplete="off"
             placeholder="Mensaje…"
-            aria-describedby={error ? 'mensaje-error' : undefined}
-            aria-invalid={error ? true : undefined}
-            className={`min-w-0 flex-1 border-2 bg-fondo px-3 py-2 ${fuente} ${error ? 'border-error' : 'border-texto'}`}
+            aria-describedby="mensaje-limite"
+            className={`min-w-0 flex-1 border-2 border-texto bg-fondo px-3 py-2 ${fuente}`}
           />
           {/* Solo el icono (avión de papel); su nombre accesible es «Enviar mensaje». */}
           <button
             type="submit"
             aria-label="Enviar mensaje"
-            disabled={!conectado || enviando || !texto.trim()}
-            aria-busy={enviando || undefined}
+            disabled={!conectado || !texto.trim()}
             className="grid w-11 shrink-0 place-items-center border-2 border-texto bg-texto text-fondo hover:bg-fondo hover:text-texto focus-visible:bg-fondo focus-visible:text-texto disabled:cursor-not-allowed disabled:border-borde disabled:bg-fondo disabled:text-texto-secundario/60"
           >
             <IconoPixel nombre="enviar" />
           </button>
         </div>
-        <p role="status" className={enviando ? 'mt-2 text-xs text-texto-secundario' : 'sr-only'}>{enviando ? 'Enviando…' : ''}</p>
-        {error && (
-          <p className="mt-2 text-xs text-error">
-            <span id="mensaje-error" role="alert">No se envió. {error} </span>
-            <button type="submit" disabled={!conectado} className="underline underline-offset-4 disabled:opacity-50">Reintentar</button>
-          </p>
-        )}
+        <p id="mensaje-limite" role={recortado ? 'alert' : undefined} className={cercaDelLimite || recortado ? `mt-2 text-xs ${restantes <= 0 ? 'text-error' : 'text-texto-secundario'}` : 'sr-only'}>
+          {recortado ? `Se recortó el texto pegado: el máximo es de ${MENSAJE_MAX} caracteres. ` : ''}
+          {cercaDelLimite ? `${restantes} ${restantes === 1 ? 'carácter restante' : 'caracteres restantes'}` : `Máximo ${MENSAJE_MAX} caracteres`}
+        </p>
       </form>
     </div>
   );

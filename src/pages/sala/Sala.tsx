@@ -14,6 +14,7 @@ import Boton from '../../utils/ui/Boton';
 import Mensaje from '../../utils/ui/Mensaje';
 import DialogoCrearSala from '../dashboard/DialogoCrearSala';
 import AudiosLlamada from './AudiosLlamada';
+import ConectandoSala from './ConectandoSala';
 import DialogoLlamada from './DialogoLlamada';
 import { Anunciador, AvisoPresencia, usePresenciaReciente } from './Presencia';
 import SalaEliminada from './SalaEliminada';
@@ -83,7 +84,7 @@ function CabeceraPanel({ titulo, lado, minimizado, alAlternar, cuenta, clara, co
   const rotulo = `${titulo}${cuenta !== undefined ? ` (${cuenta})` : ''}`;
   const fuente = clara ? 'font-sans text-sm font-medium' : 'font-pixel text-[11px] leading-5';
   const boton = (
-    <button type="button" onClick={alAlternar} aria-expanded={!minimizado} aria-label={`${minimizado ? 'Mostrar' : 'Ocultar'} ${titulo.toLowerCase()}`} className={`grid place-items-center hover:text-acento-claro focus-visible:text-acento-claro ${compacto && minimizado ? 'size-6' : 'size-8'}`}>
+    <button type="button" onClick={alAlternar} aria-expanded={!minimizado} aria-label={`${minimizado ? 'Mostrar' : 'Ocultar'} ${titulo.toLowerCase()}`} title={`${minimizado ? 'Mostrar' : 'Ocultar'} ${titulo.toLowerCase()}`} className={`grid place-items-center hover:text-acento-claro focus-visible:text-acento-claro ${compacto && minimizado ? 'size-6' : 'size-8'}`}>
       <IconoPixel nombre={hacia} />
     </button>
   );
@@ -247,7 +248,7 @@ export default function Sala() {
     return (
       <main className="grid min-h-dvh place-items-center p-5 text-center">
         {estado.fase === 'conectando' ? (
-          <Mensaje tipo="info" titulo={<span className="font-pixel text-[11px] leading-5">Conectando a la Sala…</span>}>Cargando historial…</Mensaje>
+          <ConectandoSala />
         ) : (
           <div className="max-w-sm border-2 border-error p-6">
             <Mensaje tipo="error" titulo="No pudimos entrar a la sala">{estado.mensaje}</Mensaje>
@@ -340,7 +341,7 @@ export default function Sala() {
             <div className={`flex items-center justify-between px-3 py-1 ${clara ? 'font-sans text-sm font-medium' : 'font-pixel text-[11px] leading-5'}`}>
               <h2 className="min-w-0 flex-1 truncate">Llamada{medios.size ? ` (${medios.size})` : ''}</h2>
               {centroMin && unirseRapido}
-              <button type="button" onClick={() => mostrarCentro(centroMin)} aria-expanded={!centroMin} aria-label={`${centroMin ? 'Mostrar' : 'Ocultar'} la llamada`} className="grid size-8 place-items-center hover:text-acento-claro focus-visible:text-acento-claro">
+              <button type="button" onClick={() => mostrarCentro(centroMin)} aria-expanded={!centroMin} aria-label={`${centroMin ? 'Mostrar' : 'Ocultar'} la llamada`} title={`${centroMin ? 'Mostrar' : 'Ocultar'} la llamada`} className="grid size-8 place-items-center hover:text-acento-claro focus-visible:text-acento-claro">
                 <IconoPixel nombre={centroMin ? 'flechaAbajo' : 'flechaArriba'} />
               </button>
             </div>
@@ -360,6 +361,7 @@ export default function Sala() {
                 aria-expanded={!plegado}
                 aria-controls={`panel-${pestana}`}
                 aria-label={plegado ? 'Desplegar el panel' : 'Plegar el panel'}
+                title={plegado ? 'Desplegar el panel' : 'Plegar el panel'}
                 className={`grid w-11 place-items-center ${plegado ? 'text-acento-claro' : 'hover:text-acento-claro'}`}
               >
                 <IconoPixel nombre={plegado ? 'flechaArriba' : 'flechaAbajo'} />

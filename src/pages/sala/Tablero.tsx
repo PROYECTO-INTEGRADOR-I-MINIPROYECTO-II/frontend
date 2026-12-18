@@ -46,9 +46,9 @@ function Punto({ i, persona, anfitrionUid, anclada, grande = false, miniatura = 
         </span>
       )}
       {medio && <IndicadorMedios audio={medio.audio} video={medio.video} ensordecido={medio.ensordecido} className="absolute left-2 top-2" />}
-      <span className="absolute bottom-2 left-3 right-3 flex">
+      <span className={`absolute bottom-2 flex ${miniatura ? 'left-1 right-1' : 'left-3 right-3'}`}>
         <span className="flex min-w-0 items-center gap-2 bg-fondo/75 px-2">
-          <span className="truncate">{nombre}</span>
+          <span className="truncate" title={nombre}>{nombre}</span>
           {persona.uid === anfitrionUid && !miniatura && <span className="shrink-0 text-acento-claro max-sm:hidden">Anfitrión</span>}
           {medio?.conexion === 'conectando' && <span className="shrink-0 font-sans text-xs text-texto-secundario">Conectando…</span>}
           {medio?.conexion === 'fallida' && <span className="shrink-0 font-sans text-xs text-error">Sin conexión</span>}
@@ -133,7 +133,7 @@ export default function Tablero({ t, anfitrionUid, clara, compacto, llamada, med
       <BarraLlamada llamada={llamada} alUnirse={alUnirse} compacto={compacto} />
 
       <p id="ayuda-puntos" hidden={n === 0} className={compacto ? 'sr-only' : 'mt-3 text-center font-sans text-xs leading-4 text-texto-secundario max-sm:sr-only'}>
-        Enter ancla o quita el ancla del punto; las flechas lo mueven. Este diseño es solo tuyo.
+        Enter ancla o quita el ancla del recuadro; las flechas lo mueven. Este diseño es solo tuyo.
       </p>
       <p role="status" aria-live="polite" className="sr-only">{t.anuncio}</p>
     </section>

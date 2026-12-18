@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Mensaje } from '../../realtime/tipos';
@@ -36,12 +36,46 @@ describe('PanelChat', () => {
     expect(screen.getByRole('button', { name: 'Enviar mensaje' })).toBeDisabled();
   });
 
-  it('si no se pudo enviar, muestra el motivo y conserva el texto', async () => {
-    const enviar = vi.fn().mockResolvedValue('Sin conexión con la sala.');
+  it('si no se pudo enviar, deja el mensaje como «no se envió» con el motivo y lo reintenta', async () => {
+    const enviar = vi.fn().mockResolvedValueOnce('Sin conexión con la sala.').mockResolvedValueOnce(null);
     render(<PanelChat mensajes={[]} miUid="u1" conectado enviar={enviar} clara />);
     await userEvent.type(screen.getByLabelText('Escribe un mensaje'), 'Hola{Enter}');
     expect(await screen.findByRole('alert')).toHaveTextContent('Sin conexión con la sala.');
-    expect(screen.getByLabelText('Escribe un mensaje')).toHaveValue('Hola');
+    expect(screen.getByRole('log')).toHaveTextContent('Hola');
+    expect(screen.getByLabelText('Escribe un mensaje')).toHaveValue('');
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(enviar).toHaveBeenLastCalledWith('Hola');
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument());
+  });
+
+  it('el campo se vacía al enviar: lo que se escribe mientras llega la respuesta no se pierde (H-01)', async () => {
+    let responder!: (v: null) => void;
+    const enviar = vi.fn().mockImplementation(() => new Promise<null>((r) => (responder = r)));
+    render(<PanelChat mensajes={[]} miUid="u1" conectado enviar={enviar} clara />);
+    const campo = screen.getByLabelText('Escribe un mensaje');
+    await userEvent.type(campo, 'primero{Enter}');
+    expect(campo).toHaveValue('');
+    expect(screen.getByRole('log')).toHaveTextContent('Enviando…');
+    await userEvent.type(campo, 'segundo mensaje');
+    responder(null);
+    await waitFor(() => expect(screen.getByRole('log')).not.toHaveTextContent('Enviando…'));
+    expect(campo).toHaveValue('segundo mensaje');
+  });
+
+  it('con envíos seguidos no se pierde ninguno (H-01)', async () => {
+    const enviar = vi.fn().mockImplementation(() => new Promise<null>(() => {}));
+    render(<PanelChat mensajes={[]} miUid="u1" conectado enviar={enviar} clara />);
+    await userEvent.type(screen.getByLabelText('Escribe un mensaje'), 'uno{Enter}dos{Enter}tres{Enter}');
+    expect(enviar.mock.calls.map((c) => c[0])).toEqual(['uno', 'dos', 'tres']);
+  });
+
+  it('avisa cuántos caracteres quedan al acercarse al límite y cuando se recorta un texto pegado (H-10)', async () => {
+    render(<PanelChat mensajes={[]} miUid="u1" conectado enviar={vi.fn()} clara />);
+    const campo = screen.getByLabelText('Escribe un mensaje');
+    fireEvent.change(campo, { target: { value: 'a'.repeat(950) } });
+    expect(screen.getByText('50 caracteres restantes')).toBeInTheDocument();
+    fireEvent.paste(campo, { clipboardData: { getData: () => 'b'.repeat(200) } });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Se recortó el texto pegado');
   });
 
   it('ofrece ver anteriores, y muestra la carga y el error con reintento (US-11)', async () => {

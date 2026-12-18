@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import RutaPrivada from './auth/RutaPrivada';
 import Layout from './pages/main/Layout';
 import Ajustes from './pages/ajustes/Ajustes';
+import Ayuda from './pages/ayuda/Ayuda';
 import Estado from './pages/estado/Estado';
 import Dashboard from './pages/dashboard/Dashboard';
 import Inicio from './pages/inicio/Inicio';
@@ -24,7 +25,7 @@ export default function App() {
         <Route path="perfil" element={<RutaPrivada><PerfilRuta modo="editar" /></RutaPrivada>} />
         <Route path="ajustes" element={<Ajustes />} />
         <Route path="estado" element={<Estado />} />
-        <Route path="ayuda" element={<Pendiente titulo="Ayuda" descripcion="Cómo crear una Sala, unirte y usar los controles." sprint="Sprint 6" />} />
+        <Route path="ayuda" element={<Ayuda />} />
         <Route path="accesibilidad" element={<Pendiente titulo="Declaración de accesibilidad" descripcion="Nuestro compromiso con WCAG 2.2 nivel AA." sprint="Sprint 6" />} />
         <Route path="*" element={<NoEncontrada />} />
       </Route>
