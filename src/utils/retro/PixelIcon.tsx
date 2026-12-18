@@ -77,6 +77,20 @@ const ICONOS = {
   flechaAbajo: FLECHA_ABAJO,
   flechaArriba: FLECHA_ARRIBA,
   flechaIzquierda: FLECHA_IZQUIERDA,
+  // Portapapeles: pinza arriba, tablero con tres renglones.
+  portapapeles: [
+    '....###....',
+    '.##.###.##.',
+    '.#.......#.',
+    '.#.#####.#.',
+    '.#.......#.',
+    '.#.#####.#.',
+    '.#.......#.',
+    '.#.#####.#.',
+    '.#.......#.',
+    '.#########.',
+    '...........',
+  ],
   microfono: [
     '....###....',
     '...#####...',

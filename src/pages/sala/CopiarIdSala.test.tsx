@@ -10,7 +10,10 @@ describe('CopiarIdSala', () => {
     render(<CopiarIdSala id="abc123" />);
     await userEvent.click(screen.getByRole('button', { name: 'Copiar el ID de la sala: abc123' }));
     expect(escribir).toHaveBeenCalledWith('abc123');
-    expect(await screen.findByText('Copiado')).toBeInTheDocument();
+    // El icono es decorativo (el nombre accesible sigue siendo el texto) y el ID va en el color de acento.
+    expect(screen.getByRole('button')).toHaveClass('text-acento-claro');
+    expect(screen.getByRole('button').querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(await screen.findByText('ID copiado')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('ID copiado');
   });
 
