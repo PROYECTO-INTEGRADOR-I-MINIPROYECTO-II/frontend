@@ -19,7 +19,6 @@ const HECHO: string[] = [
 // Lo que todavía no cumple del todo: se dice abiertamente (criterio WCAG que podría verse afectado).
 const LIMITES: string[] = [
   'La pantalla «Sala eliminada» vuelve sola a «Mis salas» a los 5 segundos. Se puede adelantar con «Volver ahora», pero no detener ni ampliar el tiempo (criterio 2.2.1, tiempo ajustable).',
-  'El error al guardar una sala se muestra en el color del texto secundario y no en el de error, y algunos botones («Entrando…», «Guardando…») no se ven desactivados (criterio 1.4.1, uso del color).',
   'El video de la llamada y la pantalla que alguien comparte no tienen alternativa en texto ni subtítulos: quien no puede verlos depende de lo que la otra persona diga o escriba en el chat.',
   'Compartir pantalla no está disponible en la mayoría de los celulares porque el navegador no lo permite.',
 ];
