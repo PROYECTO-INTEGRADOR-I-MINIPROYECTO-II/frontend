@@ -76,7 +76,7 @@ export function useFormularioAcceso(
       const codigo = (err as { code?: string }).code;
       setErrorGeneral(
         ['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password'].includes(codigo ?? '')
-          ? 'Correo o contraseña incorrectos.'
+          ? 'Correo o contraseña incorrectos. ¿Aún no tienes cuenta? Elige «No tengo cuenta» para crearla.'
           : codigo === 'auth/network-request-failed'
             ? 'No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.'
             : codigo === 'auth/too-many-requests'
