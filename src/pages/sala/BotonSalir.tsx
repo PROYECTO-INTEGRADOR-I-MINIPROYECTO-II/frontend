@@ -46,6 +46,7 @@ export default function BotonSalir({ destino = '/dashboard', compacto = false, a
         type="button"
         onClick={pulsar}
         aria-label={armado ? 'Pulsa de nuevo para salir de la sala' : 'Salir de la sala'}
+        title={armado ? 'Pulsa de nuevo para salir de la sala' : 'Salir de la sala'}
                 className={`flex shrink-0 items-center justify-center gap-2 border-2 border-texto bg-fondo px-2 font-pixel text-[11px] leading-5 hover:bg-texto hover:text-fondo focus-visible:bg-texto focus-visible:text-fondo ${compacto ? 'h-8' : 'h-10'} ${armado ? 'whitespace-nowrap px-3' : compacto ? 'w-8' : 'w-10'}`}
       >
         {armado ? (

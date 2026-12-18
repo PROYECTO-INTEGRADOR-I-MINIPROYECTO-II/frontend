@@ -29,7 +29,7 @@ export default function TarjetaSala({ sala, numero, alCopiar, alEditar, alElimin
     <li className="border-2 border-texto bg-fondo">
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         {/* Hueco fijo: con o sin atajo los nombres quedan alineados. Sin número (a partir de la décima) se llega con Tab. */}
-        <span className="w-14 shrink-0"><EtiquetaTecla tecla={numero ? String(numero) : 'TAB'} /></span>
+        <span className="w-14 shrink-0 pointer-coarse:hidden"><EtiquetaTecla tecla={numero ? String(numero) : 'TAB'} /></span>
         <div className="min-w-0 flex-1 text-center">
           <h2 className="break-words font-pixel text-sm leading-6 sm:text-base sm:leading-7">
             <TextoBrillo texto={sala.nombre} />

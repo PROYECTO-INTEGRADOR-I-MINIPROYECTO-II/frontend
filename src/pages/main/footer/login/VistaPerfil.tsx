@@ -60,7 +60,6 @@ export default function VistaPerfil({
         onEstado={f.alEstado.nombres}
         autoComplete="given-name"
       />
-      <hr className="border-t border-texto/80" />
       <CampoDestacado
         id="campo-apellidos"
         etiqueta="Apellido/s (opcional)"

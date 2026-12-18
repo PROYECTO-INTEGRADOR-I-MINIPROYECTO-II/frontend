@@ -35,7 +35,7 @@ export default function OpcionNumerada({
     >
       <span
         aria-hidden="true"
-        className={`absolute left-0 top-1 ${deshabilitada ? 'text-texto-secundario/60' : peligro ? 'text-error' : 'text-acento-claro'}`}
+        className={`absolute left-0 top-1 pointer-coarse:hidden ${deshabilitada ? 'text-texto-secundario/60' : peligro ? 'text-error' : 'text-acento-claro'}`}
       >
         [{tecla}]
       </span>

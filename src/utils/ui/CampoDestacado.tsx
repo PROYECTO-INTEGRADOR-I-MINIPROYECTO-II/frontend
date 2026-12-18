@@ -104,7 +104,7 @@ export default function CampoDestacado({ id, etiqueta, valor, onCambio, analizar
           <BotonFuente clara={clara} onAlternar={() => setPropia(clara ? 'pixel' : 'clara')} />
         )}
       </div>
-      <div className={`relative mt-2 ${invalido ? 'text-error' : estado === 'disponible' ? 'text-exito' : 'text-texto'}`}>
+      <div className={`relative mt-2 border-2 focus-within:border-foco ${invalido ? 'border-error text-error' : estado === 'disponible' ? 'border-exito text-exito' : 'border-texto text-texto'}`}>
         <textarea
           ref={area}
           id={id}
@@ -156,12 +156,12 @@ export default function CampoDestacado({ id, etiqueta, valor, onCambio, analizar
           aria-invalid={invalido || undefined}
           aria-describedby={describedBy}
           style={{ fontSize: tam, lineHeight: `${interlineado}px` }}
-          className={`${fuente} ${claseTexto} block w-full resize-none overflow-hidden border-b-2 border-transparent bg-transparent py-2 text-center caret-transparent [overflow-wrap:anywhere] focus:border-foco focus:outline-none`}
+          className={`${fuente} ${claseTexto} block w-full resize-none overflow-hidden bg-transparent px-3 py-2 text-center caret-transparent [overflow-wrap:anywhere] focus:outline-none`}
         />
         <div
           aria-hidden="true"
           style={{ fontSize: tam, lineHeight: `${interlineado}px` }}
-          className={`${fuente} invisible absolute inset-x-0 top-0 whitespace-pre-wrap py-2 text-center [overflow-wrap:anywhere]`}
+          className={`${fuente} invisible absolute inset-x-0 top-0 whitespace-pre-wrap px-3 py-2 text-center [overflow-wrap:anywhere]`}
         >
           {valor.slice(0, caret)}
           <span ref={marca} className="inline-block w-0 align-top" style={{ height: interlineado }} />

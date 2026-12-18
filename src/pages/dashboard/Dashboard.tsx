@@ -102,7 +102,7 @@ export default function Dashboard() {
       <div className="flex flex-col items-center gap-4 text-center">
         <div>
           <h1 className="font-pixel text-sm leading-6">Mis salas</h1>
-          <p className="mt-2 text-sm text-texto-secundario">Las salas que creaste. Pulsa su número para entrar; haz clic en su ID para copiarlo y compartirlo.</p>
+          <p className="mt-2 text-sm text-texto-secundario">Las salas que creaste. <span className="pointer-coarse:hidden">Pulsa su número para entrar;</span><span className="hidden pointer-coarse:inline">Toca la flecha para entrar;</span> haz clic en su ID para copiarlo y compartirlo.</p>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
           <span ref={contenedorUnirse}>

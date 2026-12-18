@@ -21,6 +21,11 @@ export function crearOrden(): number[] {
   return orden;
 }
 
+let compartido: number[] | undefined;
+/** El mismo orden para todos los campos de contraseña de la visita: así la misma clave se ve igual en «Contraseña» y en «Confirmar
+ *  contraseña» y se nota a simple vista si coinciden (el orden sigue siendo aleatorio entre visitas). */
+export const ordenCompartido = (): number[] => (compartido ??= crearOrden());
+
 /** Icono (0 a 15) de una posición del campo según su orden. Los primeros 16 son todos distintos; después el ciclo se repite, sin que
  *  nunca queden iguales dos iconos contiguos (el último de un ciclo y el primero del siguiente son distintos). */
 export const iconoDe = (orden: readonly number[], posicion: number): number => orden[posicion % orden.length];

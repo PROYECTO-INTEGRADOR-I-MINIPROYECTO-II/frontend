@@ -14,14 +14,17 @@ export default function SelectorVista({ diseno, alCambiar, compacto = false }: {
           type="button"
           onClick={() => alCambiar(siguiente.valor)}
           aria-label={`Vista: ${actual.nombre}. Pulsa para cambiar a ${siguiente.nombre}.`}
-          className={`grid place-items-center border-2 border-texto font-pixel text-[11px] leading-5 hover:bg-texto hover:text-fondo focus-visible:bg-texto focus-visible:text-fondo ${compacto ? 'size-8' : 'size-10'}`}
+          title={`Vista: ${actual.nombre}. Pulsa para cambiar a ${siguiente.nombre}.`}
+          className={`grid place-items-center border-2 border-texto font-pixel text-[11px] leading-5 hover:bg-texto hover:text-fondo focus-visible:bg-texto focus-visible:text-fondo ${compacto ? 'size-8' : 'h-10 min-w-10 px-3'}`}
         >
-          {actual.nombre[0]}
+          {compacto ? actual.nombre[0] : actual.nombre}
         </button>
-        {/* Globo con el nombre completo (solo visual: el nombre accesible ya lo dice). */}
-        <span role="presentation" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1 hidden -translate-x-1/2 whitespace-nowrap border-2 border-texto bg-fondo px-2 py-1 font-pixel text-[11px] leading-5 group-focus-within:block group-[:hover]:block">
-          {actual.nombre}
-        </span>
+        {/* Globo con el nombre completo, solo en el modo compacto (donde el botón muestra la inicial); el nombre accesible ya lo dice. */}
+        {compacto && (
+          <span role="presentation" className="pointer-events-none absolute left-1/2 top-full z-30 mt-1 hidden -translate-x-1/2 whitespace-nowrap border-2 border-texto bg-fondo px-2 py-1 font-pixel text-[11px] leading-5 group-focus-within:block group-[:hover]:block">
+            {actual.nombre}
+          </span>
+        )}
       </div>
     </div>
   );

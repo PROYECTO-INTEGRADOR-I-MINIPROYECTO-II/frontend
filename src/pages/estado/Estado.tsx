@@ -16,7 +16,7 @@ type Check = 'pendiente' | 'ok' | 'error';
 
 const ETIQUETA: Record<Check, { tag: string; texto: string }> = {
   pendiente: { tag: '..', texto: 'comprobando' },
-  ok: { tag: 'OK', texto: 'conectada' },
+  ok: { tag: 'OK', texto: 'funciona' },
   error: { tag: '!!', texto: 'sin respuesta' },
 };
 
@@ -48,7 +48,7 @@ export default function Estado() {
         if (controller.signal.aborted) return;
         setState({
           status: 'error',
-          message: err instanceof Error ? err.message : 'No pudimos conectar con la base de datos.',
+          message: err instanceof Error ? err.message : 'No pudimos conectar con el servidor. Si el problema sigue, revisa tu conexión.',
           // Un 503 significa que la API respondió pero Firestore no.
           apiReached: err instanceof ApiError && err.status !== undefined,
         });
@@ -57,6 +57,17 @@ export default function Estado() {
   }, [attempt]);
 
   const retry = () => setAttempt((n) => n + 1);
+  // Sin red no se puede comprobar nada: un solo mensaje claro en lugar de «conectada» y un error repetido.
+  const [enLinea, setEnLinea] = useState(() => navigator.onLine);
+  useEffect(() => {
+    const alCambiar = () => setEnLinea(navigator.onLine);
+    window.addEventListener('online', alCambiar);
+    window.addEventListener('offline', alCambiar);
+    return () => {
+      window.removeEventListener('online', alCambiar);
+      window.removeEventListener('offline', alCambiar);
+    };
+  }, []);
   const cargando = state.status === 'loading';
   const apiOk: Check = cargando ? 'pendiente' : state.status === 'success' || state.apiReached ? 'ok' : 'error';
   const dbOk: Check = cargando ? 'pendiente' : state.status === 'success' ? 'ok' : 'error';
@@ -72,19 +83,19 @@ export default function Estado() {
           </nav>
         }
       >
-        <h2 className="sr-only">Dato desde Firestore</h2>
+        <h2 className="sr-only">Estado de los servicios</h2>
         <div aria-live="polite" className="text-center text-sm leading-6">
-          {state.status === 'loading' && (
+          {!enLinea && <Mensaje tipo="error" titulo="No tienes conexión a internet">Revisa tu red y vuelve a intentarlo.</Mensaje>}
+          {enLinea && state.status === 'loading' && (
             <p>
-              <span className="sr-only">Cargando desde Firestore</span>
-              <span aria-hidden="true">Cargando desde Firestore</span>
+              <span className="sr-only">Comprobando los servicios</span>
+              <span aria-hidden="true">Comprobando los servicios</span>
               <PuntosAnimados />
             </p>
           )}
-          {state.status === 'success' && (
+          {enLinea && state.status === 'success' && (
             <>
-              <p>Conexión correcta</p>
-              <p className="mt-4 text-2xl text-acento">«{state.data.mensaje}»</p>
+              <p className="text-2xl text-acento">Todo funciona con normalidad</p>
               {state.data.actualizado && (
                 <p className="mt-2 text-sm text-texto-secundario">
                   Actualizado:{' '}
@@ -93,9 +104,9 @@ export default function Estado() {
               )}
             </>
           )}
-          {state.status === 'error' && (
-            <Mensaje tipo="error" titulo="No pudimos conectar con la base de datos">
-              {state.message} Si el problema sigue, revisa tu conexión.
+          {enLinea && state.status === 'error' && (
+            <Mensaje tipo="error" titulo="No pudimos conectar con el servidor">
+              {state.message}
             </Mensaje>
           )}
         </div>
@@ -108,9 +119,9 @@ export default function Estado() {
         </div>
 
         <ul className="mt-5 space-y-3 font-pixel text-xs leading-6">
-          <Fila estado="ok" label="Aplicación web (Vercel)" />
-          <Fila estado={apiOk} label="API (Render)" />
-          <Fila estado={dbOk} label="Base de datos (Firestore)" />
+          <Fila estado="ok" label="Aplicación" />
+          <Fila estado={enLinea ? apiOk : 'error'} label="Servidor" />
+          <Fila estado={enLinea ? dbOk : 'error'} label="Base de datos" />
         </ul>
 
         {!cargando && (

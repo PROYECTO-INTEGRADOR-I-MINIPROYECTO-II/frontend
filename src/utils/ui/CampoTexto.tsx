@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import CampoClave from './CampoClave';
-import { crearOrden } from './iconosClave';
+import { ordenCompartido } from './iconosClave';
 
 // Campo de formulario único del producto: etiqueta (tipografía pixel), entrada, ayuda y error enlazados con aria-describedby.
 // El error se marca con aria-invalid y borde rojo; la ayuda y el error se leen al enfocar el campo.
@@ -28,7 +28,7 @@ const CLASE_CAMPO = (error: boolean, clave: boolean, revelada: boolean) =>
 
 export default function CampoTexto({ id, etiqueta, tipo, valor, onCambio, error, ayuda, autoComplete, etiquetaMostrar = 'Mostrar contraseña' }: Props) {
   const [visible, setVisible] = useState(false);
-  const [orden] = useState(() => (tipo === 'password' ? crearOrden() : [])); // un orden de iconos por campo, estable al mostrar u ocultar
+  const [orden] = useState(() => (tipo === 'password' ? ordenCompartido() : [])); // el mismo orden en todos los campos de clave: la misma clave se ve igual
   const esClave = tipo === 'password';
   const describedBy = [error && `${id}-error`, ayuda && `${id}-ayuda`].filter(Boolean).join(' ') || undefined;
   return (

@@ -11,22 +11,27 @@ function Prueba() {
 }
 
 describe('SelectorVista', () => {
-  it('muestra la inicial del diseño y su nombre completo en el globo', () => {
+  it('muestra el nombre completo del diseño en el botón (H-08)', () => {
     render(<Prueba />);
-    const boton = screen.getByRole('button', { name: /Vista: Cuadrícula/ });
-    expect(boton).toHaveTextContent('C');
+    expect(screen.getByRole('button', { name: /Vista: Cuadrícula/ })).toHaveTextContent('Cuadrícula');
+    expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+  });
+
+  it('en modo compacto muestra la inicial y el nombre completo en el globo', () => {
+    render(<SelectorVista diseno="cuadricula" alCambiar={() => {}} compacto />);
+    expect(screen.getByRole('button', { name: /Vista: Cuadrícula/ })).toHaveTextContent('C');
     expect(screen.getByRole('presentation')).toHaveTextContent('Cuadrícula');
   });
 
-  it('cada clic pasa al siguiente diseño y da la vuelta: C → O → P → C', async () => {
+  it('cada clic pasa al siguiente diseño y da la vuelta: Cuadrícula → Orador → Presentación → Cuadrícula', async () => {
     render(<Prueba />);
-    const letra = () => screen.getByRole('button', { name: /^Vista:/ }).textContent;
+    const nombre = () => screen.getByRole('button', { name: /^Vista:/ }).textContent;
     await userEvent.click(screen.getByRole('button', { name: /^Vista:/ }));
-    expect(letra()).toBe('O');
+    expect(nombre()).toBe('Orador');
     await userEvent.click(screen.getByRole('button', { name: /^Vista:/ }));
-    expect(letra()).toBe('P');
+    expect(nombre()).toBe('Presentación');
     await userEvent.click(screen.getByRole('button', { name: /^Vista:/ }));
-    expect(letra()).toBe('C');
+    expect(nombre()).toBe('Cuadrícula');
   });
 
   it('el nombre accesible dice el diseño actual y el siguiente', async () => {
