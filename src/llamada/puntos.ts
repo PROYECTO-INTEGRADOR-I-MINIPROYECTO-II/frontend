@@ -42,6 +42,23 @@ export const estadoDe = (medio?: MedioPunto) =>
     ? `micrófono ${medio.audio ? 'encendido' : 'apagado'}, cámara ${medio.video ? 'encendida' : 'apagada'}${medio.ensordecido ? ', ensordecido' : ''}${medio.pantalla ? ', presentando su pantalla' : ''}${medio.conexion === 'fallida' ? ', sin conexión' : ''}${medio.espectador && medio.video ? '; únete a la llamada para verla' : ''}`
     : 'no está en la llamada';
 
+export interface Presentacion {
+  uid: string;
+  nombre: string;
+  mio: boolean;
+  stream: MediaStream | null;
+}
+
+/**
+ * Todas las pantallas que se están compartiendo, estando en la llamada: primero las de los demás, de la más reciente a la más antigua, y al
+ * final la propia (que no se muestra a sí misma). La primera es la que se pone en primer plano si nadie elige otra.
+ */
+export function presentacionesDe(llamada: Pick<Llamada, 'fase' | 'pares' | 'local'>, miUid?: string): Presentacion[] {
+  if (llamada.fase !== 'dentro') return [];
+  const otras = llamada.pares.filter((p) => p.pantalla).sort((a, b) => (b.desde ?? 0) - (a.desde ?? 0)).map((p) => ({ uid: p.uid, nombre: p.nombre, mio: false, stream: p.stream }));
+  return llamada.local?.pantalla ? [...otras, { uid: miUid ?? 'yo', nombre: 'Tú', mio: true, stream: llamada.local.stream }] : otras;
+}
+
 /** De quién es la pantalla que se muestra, estando en la llamada: la propia si se está presentando; si no, la última que empezó. */
 export function presentadorDe(llamada: Pick<Llamada, 'fase' | 'pares' | 'local'>): { nombre: string; mio: boolean; stream: MediaStream | null } | null {
   if (llamada.fase !== 'dentro') return null;

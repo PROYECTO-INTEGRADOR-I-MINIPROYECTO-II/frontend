@@ -1,6 +1,6 @@
 import { useEffect, type KeyboardEvent } from 'react';
 import type { Integrante } from '../../realtime/tipos';
-import { estadoDe, presentadorDe, type MedioPunto } from '../../llamada/puntos';
+import { estadoDe, presentacionesDe, type MedioPunto } from '../../llamada/puntos';
 import type { Llamada } from '../../llamada/useLlamada';
 import { IconoPixel } from '../../utils/retro/PixelIcon';
 import { columnasDe, type Flecha } from './anclas';
@@ -77,7 +77,9 @@ export default function Tablero({ t, anfitrionUid, clara, compacto, llamada, med
 
   const punto = (i: number, grande = false, miniatura = false) => <Punto i={i} persona={puntos[i]} anfitrionUid={anfitrionUid} anclada={anclas[puntos[i].uid] === i} grande={grande} miniatura={miniatura} t={t} medio={medios.get(puntos[i].uid)} />;
 
-  const presentador = presentadorDe(llamada);
+  const miUid = [...medios].find(([, m]) => m.mio)?.[0];
+  const presentaciones = presentacionesDe(llamada, miUid);
+  const presentador = presentaciones.length > 0;
   // Quien no se unió no recibe video: se le dice quién presenta y cómo verlo.
   const presentaFuera = llamada.fase === 'fuera' ? llamada.presencia.find((p) => p.pantalla) : undefined;
 
@@ -90,14 +92,14 @@ export default function Tablero({ t, anfitrionUid, clara, compacto, llamada, med
         </p>
       )}
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {presentador && <Presentacion presentador={presentador} puntos={puntos} punto={(i) => punto(i, false, true)} alDetener={() => void llamada.alternarPantalla()} />}
+        {presentador && <Presentacion presentaciones={presentaciones} puntos={puntos} punto={(i) => punto(i, false, true)} alDetener={() => void llamada.alternarPantalla()} />}
         {!presentador && n === 0 && (
           <p className="grid size-full place-items-center px-4 text-center font-sans text-sm text-texto-secundario">
             {llamada.fase === 'entrando' ? 'Entrando a la llamada…' : 'Nadie está en la llamada todavía. Únete para empezar; el chat sigue disponible.'}
           </p>
         )}
         {!presentador && n > 0 && diseno === 'cuadricula' && (
-          <ul className="grid size-full auto-rows-fr gap-3" style={{ gridTemplateColumns: `repeat(${columnasDe(n)}, minmax(0, 1fr))` }}>
+          <ul className="grid min-h-full auto-rows-[minmax(9rem,1fr)] gap-3" style={{ gridTemplateColumns: `repeat(${columnasDe(n)}, minmax(0, 1fr))` }}>
             {puntos.map((p, i) => <li key={p.uid} className="min-h-0">{punto(i)}</li>)}
           </ul>
         )}
@@ -107,8 +109,8 @@ export default function Tablero({ t, anfitrionUid, clara, compacto, llamada, med
             <li className="min-h-0 flex-[3]">{punto(0, true)}</li>
             {n > 1 && (
               <li className="min-h-0 flex-1">
-                <ul className="flex size-full gap-3">
-                  {puntos.slice(1).map((p, k) => <li key={p.uid} className="min-w-0 flex-1">{punto(k + 1)}</li>)}
+                <ul className="flex size-full gap-3 overflow-x-auto">
+                  {puntos.slice(1).map((p, k) => <li key={p.uid} className="min-w-36 flex-1">{punto(k + 1)}</li>)}
                 </ul>
               </li>
             )}
