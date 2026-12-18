@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom';
 import RutaPrivada from './auth/RutaPrivada';
 import Layout from './pages/main/Layout';
 import Ajustes from './pages/ajustes/Ajustes';
+import Accesibilidad from './pages/accesibilidad/Accesibilidad';
 import Ayuda from './pages/ayuda/Ayuda';
 import Estado from './pages/estado/Estado';
 import Dashboard from './pages/dashboard/Dashboard';
@@ -10,7 +11,6 @@ import Login from './pages/login/Login';
 import NoEncontrada from './pages/no-encontrada/NoEncontrada';
 import PerfilRuta from './pages/perfil/PerfilRuta';
 import Sala from './pages/sala/Sala';
-import Pendiente from './pages/pendiente/Pendiente';
 
 // Mapa del sitio (Figma, Sprint 0). Las pantallas sin lógica todavía son marcadores del sprint que las implementa.
 export default function App() {
@@ -26,7 +26,7 @@ export default function App() {
         <Route path="ajustes" element={<Ajustes />} />
         <Route path="estado" element={<Estado />} />
         <Route path="ayuda" element={<Ayuda />} />
-        <Route path="accesibilidad" element={<Pendiente titulo="Declaración de accesibilidad" descripcion="Nuestro compromiso con WCAG 2.2 nivel AA." sprint="Sprint 6" />} />
+        <Route path="accesibilidad" element={<Accesibilidad />} />
         <Route path="*" element={<NoEncontrada />} />
       </Route>
       {/* La sala va fuera del Layout: sin encabezado ni pie del sitio. */}

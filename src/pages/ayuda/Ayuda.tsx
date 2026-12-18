@@ -18,11 +18,11 @@ const PASOS: { titulo: string; pasos: string[] }[] = [
   },
   {
     titulo: 'Llamada, micrófono y cámara',
-    pasos: ['Pulsa el teléfono verde para unirte a la llamada y permite el micrófono y la cámara en el navegador.', 'En la barra inferior puedes silenciar el micrófono, apagar la cámara o salir de la llamada; deja el cursor sobre un botón para ver su nombre.', 'En «Vista» eliges cómo se ordenan los recuadros: Cuadrícula, Orador o Presentación.'],
+    pasos: ['Pulsa el teléfono verde para unirte a la llamada y permite el micrófono y la cámara en el navegador.', 'En la barra inferior puedes silenciar el micrófono, apagar la cámara o salir de la llamada; deja el cursor sobre un botón para ver su nombre.', 'En «Vista» eliges cómo se ordenan los recuadros: Cuadrícula, Orador o Presentación.', 'Con el foco en el tablero: M silencia el micrófono, V enciende o apaga la cámara y D ensordece o vuelve a escuchar. Quien se ensordece se ve con unos audífonos tachados.'],
   },
   {
     titulo: 'Compartir pantalla',
-    pasos: ['Pulsa el botón de presentar en la barra de la llamada y elige qué compartir.', 'Solo una persona presenta a la vez. Para dejar de compartir pulsa de nuevo el botón.', 'Compartir pantalla funciona en computador; los celulares no lo permiten.'],
+    pasos: ['Pulsa el botón de presentar en la barra de la llamada y elige qué compartir.', 'Si varias personas presentan a la vez, la más reciente se ve en grande y las demás aparecen primero en la franja de abajo: púlsalas para cambiar. Para dejar de compartir pulsa de nuevo el botón.', 'Compartir pantalla funciona en computador; los celulares no lo permiten.'],
   },
 ];
 
@@ -52,7 +52,8 @@ export default function Ayuda() {
           ))}
         </div>
         <p className="mt-6 text-sm text-texto-secundario">
-          ¿Algo no funciona? Revisa el <Link to="/estado" className="underline underline-offset-4 hover:text-acento-claro">estado del servicio</Link>.
+          ¿Algo no funciona? Revisa el <Link to="/estado" className="underline underline-offset-4 hover:text-acento-claro">estado del servicio</Link>. Sobre cómo usar Synk con teclado o lector de pantalla, lee la{' '}
+          <Link to="/accesibilidad" className="underline underline-offset-4 hover:text-acento-claro">declaración de accesibilidad</Link>.
         </p>
       </RetroWindow>
     </div>
