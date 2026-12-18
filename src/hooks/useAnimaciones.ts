@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// Preferencia «Pausar animaciones» (WCAG 2.2.2). Se guarda en el navegador y se refleja en
+// Preferencia “Pausar animaciones” (WCAG 2.2.2). Se guarda en el navegador y se refleja en
 // <html data-animaciones="pausadas">, que el CSS usa para detener todo lo que se mueve.
 const CLAVE = 'synk:animaciones-pausadas';
 const oyentes = new Set<() => void>();

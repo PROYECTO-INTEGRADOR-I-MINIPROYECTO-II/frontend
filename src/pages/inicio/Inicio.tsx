@@ -31,7 +31,7 @@ export default function Inicio() {
           <p id="phrase-ayuda" className="mb-4 text-center text-sm text-texto-secundario">
             Escribe el ID → entra a la sala
           </p>
-          {/* Solo con acceso al Panel (sesión y perfil completo): es el mismo caso en que «Mis salas» del pie es un enlace. */}
+          {/* Solo con acceso al Panel (sesión y perfil completo): es el mismo caso en que “Mis salas” del pie es un enlace. */}
           {user.username && (
             <p className="-mt-2 mb-4 text-center text-sm text-texto-secundario">
               o si quieres crear una, ve a{' '}

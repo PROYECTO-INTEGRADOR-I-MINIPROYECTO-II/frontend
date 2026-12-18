@@ -4,7 +4,7 @@ import Boton from '../../utils/ui/Boton';
 import BotonDosPasos from '../../utils/ui/BotonDosPasos';
 import Dialogo from '../../utils/ui/Dialogo';
 
-// Información de la sala (el botón «i» de la cabecera): su nombre completo y su ID, que se pueden leer y copiar aunque la cabecera los corte
+// Información de la sala (el botón “i” de la cabecera): su nombre completo y su ID, que se pueden leer y copiar aunque la cabecera los corte
 // en pantallas estrechas. Lo ve cualquier integrante: ya conoce el ID (es con lo que entró). El anfitrión además puede editarla o eliminarla.
 export default function InfoSala({ sala, esAnfitrion, integrantes, alCerrar, alEditar, alEliminar, eliminando, error }: {
   sala: Sala;

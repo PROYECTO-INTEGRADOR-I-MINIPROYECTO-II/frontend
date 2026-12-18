@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../../api/base';
 import { obtenerSala, validarIdSala } from '../../api/salas';
 
-// Unirse con un ID (US-08), igual desde la portada y desde «Mis salas»: recorta y valida, comprueba que la sala exista antes de
+// Unirse con un ID (US-08), igual desde la portada y desde “Mis salas”: recorta y valida, comprueba que la sala exista antes de
 // navegar y deja el error junto al campo. `alRecortar` devuelve al campo el texto ya sin espacios.
 export function useEntrarSala(alRecortar: (id: string) => void) {
   const [error, setError] = useState('');

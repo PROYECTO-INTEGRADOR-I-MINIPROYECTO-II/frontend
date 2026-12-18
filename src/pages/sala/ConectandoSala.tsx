@@ -6,7 +6,7 @@ const AVISO_MS = 5000;
 const REINTENTO_MS = 20000;
 
 // Pantalla mientras se entra a la sala. El servidor gratuito puede tardar en despertar (hasta ~35 s), así que siempre se puede volver a
-// «Mis salas»; pasados unos segundos se explica la demora y, si sigue sin conectar, se ofrece reintentar.
+// “Mis salas”; pasados unos segundos se explica la demora y, si sigue sin conectar, se ofrece reintentar.
 export default function ConectandoSala({ alReintentar = () => window.location.reload() }: { alReintentar?: () => void }) {
   const [tarda, setTarda] = useState(false);
   const [muyLento, setMuyLento] = useState(false);

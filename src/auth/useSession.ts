@@ -56,7 +56,7 @@ export async function refrescarSesion(): Promise<Usuario | null> {
     const y = await api<Yo>('/api/usuarios/yo');
     user = { username: y.username, nombres: y.nombres, apellidos: y.apellidos, foto: y.foto, correo: y.correo, google: y.proveedores.includes('google.com'), creadaConGoogle: !y.proveedores.includes('password') };
   } catch {
-    user = estado.user; // un fallo de la API (red, 5xx) no cierra la sesión: se conserva lo que había y se deja de «cargar»
+    user = estado.user; // un fallo de la API (red, 5xx) no cierra la sesión: se conserva lo que había y se deja de “cargar”
   }
   if (n !== secuencia || auth.currentUser?.uid !== fb.uid) return estado.user; // llegó tarde: ya hay algo más reciente
   poner({ cargando: false, user });

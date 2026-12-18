@@ -1,4 +1,4 @@
-// Botón «Aa» que alterna la tipografía de un campo entre Press Start 2P (activado, relleno) y Geist (más clara, solo marco).
+// Botón “Aa” que alterna la tipografía de un campo entre Press Start 2P (activado, relleno) y Geist (más clara, solo marco).
 export default function BotonFuente({ clara, onAlternar, className = '' }: { clara: boolean; onAlternar: () => void; className?: string }) {
   return (
     <button

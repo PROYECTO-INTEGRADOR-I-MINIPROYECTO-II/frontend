@@ -113,7 +113,7 @@ export default function Sala() {
   const novedades = estado.fase === 'lista' ? estado.novedades : SIN_NOVEDADES;
   const { entraron, salieron } = usePresenciaReciente(novedades);
   const navegar = useNavigate();
-  // Quien llega por «Unirse» recibe la confirmación (US-08).
+  // Quien llega por “Unirse” recibe la confirmación (US-08).
   const llegaUniendose = Boolean((useLocation().state as { entraste?: boolean } | null)?.entraste);
   const [bienvenida, setBienvenida] = useState(false);
   const [editando, setEditando] = useState(false);
@@ -168,11 +168,11 @@ export default function Sala() {
   });
   const [pestana, setPestana] = useState<Pestana>('chat');
   const [plegado, setPlegado] = useState(false); // móvil vertical: el panel de abajo está plegado
-  // Tipografía de las tres columnas, juntas: la de Ajustes hasta que se cambia con el «Aa» de la cabecera (solo para esta visita).
+  // Tipografía de las tres columnas, juntas: la de Ajustes hasta que se cambia con el “Aa” de la cabecera (solo para esta visita).
   const [clara, alternarFuente] = useFuentePropia();
   const [info, setInfo] = useState(false);
   const botonInfo = useRef<HTMLButtonElement>(null);
-  const [saliendo, setSaliendo] = useState(false); // «Click de nuevo para salir» está abierto
+  const [saliendo, setSaliendo] = useState(false); // “Click de nuevo para salir” está abierto
   const contenedor = useRef<HTMLDivElement>(null);
   // Teléfono horizontal: poca altura. Usa el diseño de escritorio (3 columnas), en versión compacta, aunque el ancho sea menor de 768.
   const compacto = useMediaQuery('(orientation: landscape) and (max-height: 500px)');
@@ -227,13 +227,13 @@ export default function Sala() {
     setAnchos((a) => ({ ...a, [compacto ? (lado === 'izq' ? 'izqC' : 'derC') : lado]: valor }));
   };
 
-  // Quien la borra desde dentro vuelve directo a «Mis salas»; a los demás se les avisa primero.
+  // Quien la borra desde dentro vuelve directo a “Mis salas”; a los demás se les avisa primero.
   async function eliminar(nombre: string) {
     setBorrando(true);
     setErrorBorrar('');
     try {
       await eliminarSala(id);
-      navegar('/dashboard', { replace: true, state: { aviso: `Sala «${nombre}» eliminada.` } });
+      navegar('/dashboard', { replace: true, state: { aviso: `Sala “${nombre}” eliminada.` } });
     } catch (err) {
       setErrorBorrar(err instanceof ApiError ? err.message : 'No pudimos eliminar la sala. Intenta de nuevo.');
       setBorrando(false);
@@ -280,7 +280,7 @@ export default function Sala() {
           <p className="min-w-0 truncate text-xs text-texto-secundario">{esAnfitrion ? 'Eres el anfitrión' : 'Participante'} · <CopiarIdSala id={sala.id} /></p>
         </div>
         <div className={`flex shrink-0 items-center gap-2 ${centrada ? 'justify-end' : ''}`}>
-          {/* Con «salir» armado, en pantallas estrechas se ocultan la tipografía, la vista y la información para que quepa el aviso; el botón de contraste se queda. */}
+          {/* Con “salir” armado, en pantallas estrechas se ocultan la tipografía, la vista y la información para que quepa el aviso; el botón de contraste se queda. */}
           {!(saliendo && !ancho900) && (
             <>
               <BotonFuente clara={clara} onAlternar={alternarFuente} />
@@ -301,7 +301,7 @@ export default function Sala() {
       <Anunciador novedades={novedades} miUid={miUid} />
       <p role="status" aria-live="polite" className="sr-only">{llamada.anuncio}</p>
       <AudiosLlamada pares={llamada.pares} ensordecido={llamada.ensordecido} />
-      <p role="status" className={bienvenida ? 'border-b-2 border-exito px-3 py-2 text-center text-sm text-exito' : 'sr-only'}>{bienvenida ? `Entraste a «${sala.nombre}».` : ''}</p>
+      <p role="status" className={bienvenida ? 'border-b-2 border-exito px-3 py-2 text-center text-sm text-exito' : 'sr-only'}>{bienvenida ? `Entraste a “${sala.nombre}”.` : ''}</p>
       <Mensaje tipo="error" className={conectado ? 'sr-only' : 'border-b-2 border-error px-3 py-2 text-center'}>
         {!conectado && 'Se perdió la conexión. Reconectando…'}
       </Mensaje>
@@ -353,7 +353,7 @@ export default function Sala() {
             )}
           </div>
           <div className={`flex min-h-0 flex-col border-t-2 border-texto ${plegado ? '' : centroMin ? 'flex-1' : hayPresentacion ? 'flex-[2]' : 'flex-[3]'}`}>
-            {/* Barra: flecha de plegar, pestañas y «Aa». La pestaña elegida va en morado; plegado, el morado pasa a la flecha y la pestaña queda blanca. */}
+            {/* Barra: flecha de plegar, pestañas y “Aa”. La pestaña elegida va en morado; plegado, el morado pasa a la flecha y la pestaña queda blanca. */}
             <div className={`flex items-stretch border-b-2 border-texto ${clara ? 'font-sans text-sm font-medium' : 'font-pixel text-[11px] leading-5'}`}>
               <button
                 type="button"

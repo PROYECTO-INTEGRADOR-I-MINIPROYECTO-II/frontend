@@ -51,12 +51,12 @@ describe('pedirMedios (US-12)', () => {
     expect(await pedirMedios()).toMatchObject({ audio: true, video: false, problema: null, camaraEnUso: true });
   });
 
-  it('si todo está ocupado lo dice como «en uso», no como que falte el dispositivo', async () => {
+  it('si todo está ocupado lo dice como “en uso”, no como que falte el dispositivo', async () => {
     conGetUserMedia(vi.fn().mockRejectedValue(error('NotReadableError')));
     expect((await pedirMedios()).problema).toBe('en-uso');
   });
 
-  it('el permiso denegado manda sobre «en uso», y reintentar solo con micrófono no repite el aviso de cámara', async () => {
+  it('el permiso denegado manda sobre “en uso”, y reintentar solo con micrófono no repite el aviso de cámara', async () => {
     conGetUserMedia(vi.fn().mockRejectedValueOnce(error('NotReadableError')).mockRejectedValue(error('NotAllowedError')));
     expect((await pedirMedios()).problema).toBe('permiso');
     conGetUserMedia(vi.fn().mockResolvedValue(streamDe('audio')));

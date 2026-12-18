@@ -10,7 +10,7 @@ function Icono({ nombre, apagado }: { nombre: 'microfono' | 'camara' | 'audifono
   );
 }
 
-// Decorativo: lo mismo lo dice el nombre accesible del punto («micrófono apagado, cámara encendida»).
+// Decorativo: lo mismo lo dice el nombre accesible del punto (“micrófono apagado, cámara encendida”).
 export default function IndicadorMedios({ audio, video, ensordecido = false, className = '' }: { audio: boolean; video: boolean; ensordecido?: boolean; className?: string }) {
   return (
     <span aria-hidden="true" className={`flex items-center gap-1 bg-fondo/80 px-1 py-0.5 ${className}`}>

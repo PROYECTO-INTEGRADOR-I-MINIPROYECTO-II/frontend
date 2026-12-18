@@ -4,7 +4,7 @@ import { CANTIDAD_ICONOS, glifo, iconoDe } from './iconosClave';
 
 // Campo de contraseña que, en lugar de puntos o asteriscos, dibuja un icono pixel por cada carácter escrito (siempre uno distinto).
 // El <input type="password"> real sigue ahí, con su texto invisible: conserva el teclado, el autocompletado, los gestores de
-// contraseñas y los lectores de pantalla («campo protegido»). Los iconos y el cursor son solo dibujo (aria-hidden).
+// contraseñas y los lectores de pantalla (“campo protegido”). Los iconos y el cursor son solo dibujo (aria-hidden).
 // Modo 'fuente': usa la fuente IconosPixel16. Modo 'sprites': la hoja de sprites como máscara CSS (mismo aspecto, sin declarar otra fuente).
 export const MODO_ICONOS: 'fuente' | 'sprites' = 'fuente';
 

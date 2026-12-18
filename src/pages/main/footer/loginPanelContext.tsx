@@ -4,15 +4,15 @@ import type { InicialPerfil } from './login/useFormularioPerfil';
 // Vistas del panel:
 //   elegir: ¿manual o Google? · manual: iniciar sesión con correo y contraseña · registro: crear cuenta (username, correo y contraseña)
 //   google: espera del acceso con Google · username: elegir el username (tras Google, o si la cuenta no lo tiene aún)
-//   creando: transición «creando tu cuenta» · perfil: personalizar (foto, nombre y apellido) o, después, editar el perfil
-//   editarUsername: cambiar el username desde «Editar perfil» · vincular: vincular la cuenta con Google desde «Editar perfil».
+//   creando: transición “creando tu cuenta” · perfil: personalizar (foto, nombre y apellido) o, después, editar el perfil
+//   editarUsername: cambiar el username desde “Editar perfil” · vincular: vincular la cuenta con Google desde “Editar perfil”.
 //   avanzadas: menú de las acciones delicadas (username, correo, eliminar la cuenta) · editarCorreo: escribir el correo nuevo
 //   confirmar: explica las consecuencias de cambiar el username o el correo y pide aceptar · eliminar: lo mismo para eliminar la cuenta.
 export type FasePanel = 'elegir' | 'manual' | 'registro' | 'google' | 'username' | 'creando' | 'perfil' | 'editarUsername' | 'vincular' | 'avanzadas' | 'editarCorreo' | 'confirmar' | 'eliminar';
 
 /** Datos del perfil en curso, compartidos por las vistas username, creando y perfil. */
 export interface PerfilPanel {
-  /** «completar»: recién creada la cuenta, a personalizar; «editar»: con la cuenta ya existente. */
+  /** “completar”: recién creada la cuenta, a personalizar; “editar”: con la cuenta ya existente. */
   modo: 'completar' | 'editar';
   inicial: InicialPerfil;
   /** Correo de la cuenta que se crea (o el de Google). */

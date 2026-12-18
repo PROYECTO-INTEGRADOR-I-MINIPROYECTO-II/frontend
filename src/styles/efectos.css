@@ -1,5 +1,5 @@
-/* Efectos de texto y movimiento «por pasos» reutilizables (estética pixel). Cada uno respeta «reducir movimiento»; «Pausar animaciones» está en pausa.css. */
-/* Animaciones «por pasos» (estética pixel): saltos marcados y de poco desplazamiento. */
+/* Efectos de texto y movimiento “por pasos” reutilizables (estética pixel). Cada uno respeta “reducir movimiento”; “Pausar animaciones” está en pausa.css. */
+/* Animaciones “por pasos” (estética pixel): saltos marcados y de poco desplazamiento. */
 @keyframes flotar {
   0% { transform: translateY(0); }
   25% { transform: translateY(-3px); }
@@ -22,7 +22,7 @@
   }
 }
 
-/* Ondulación de las letras de «Iniciar sesión» (cuenta): salto corto de 2 px por pasos, en cadena. */
+/* Ondulación de las letras de “Iniciar sesión” (cuenta): salto corto de 2 px por pasos, en cadena. */
 @keyframes letra {
   0% { transform: translateY(0); }
   8% { transform: translateY(-2px); }
@@ -42,7 +42,7 @@
 
 /* Texto clicable (TextoVivo): línea fija debajo. Al apuntarlo o enfocarlo (dentro de un .group) el texto pasa al morado de
    acento (siempre, sin animación) y, si las animaciones están activas, además se eleva sobre la línea en bucle por pasos.
-   El ciclo empieza ya elevado para que la respuesta sea inmediata. Con «Pausar animaciones» o «reducir movimiento»
+   El ciclo empieza ya elevado para que la respuesta sea inmediata. Con “Pausar animaciones” o “reducir movimiento”
    (el primero ya anula toda animación en este archivo) queda solo el cambio de color. */
 .vivo { position: relative; display: inline-block; padding-bottom: 3px; }
 .vivo::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: currentColor; }
@@ -77,7 +77,7 @@
 
 /* Campo de username: el cursor parpadea por pasos; al comprobar la disponibilidad el texto pasa a gris una sola vez (transición lineal,
    sin bucle) mientras la etiqueta muestra puntos; si el username es válido queda en verde con un brillo que respira. Con
-   «Pausar animaciones» (que anula animaciones y transiciones) o «reducir movimiento» el gris y el brillo quedan fijos. */
+   “Pausar animaciones” (que anula animaciones y transiciones) o “reducir movimiento” el gris y el brillo quedan fijos. */
 /* Cursor del campo activo: 0,8 s encendido y 0,8 s apagado. */
 .cursor-campo { animation: led-cursor 1.6s steps(1) infinite; }
 .username-verificando { color: color-mix(in srgb, var(--color-texto) 45%, transparent); transition: color 0.5s linear; }
@@ -91,12 +91,12 @@
   .username-verificando { transition: none; }
 }
 
-/* Destellos del fondo: opacidad base 0 (así, con «Pausar animaciones» o «reducir movimiento», no se ve ninguno) y un ciclo 0 → --op (la del halo, 0,25) → 0. */
+/* Destellos del fondo: opacidad base 0 (así, con “Pausar animaciones” o “reducir movimiento”, no se ve ninguno) y un ciclo 0 → --op (la del halo, 0,25) → 0. */
 @keyframes destello { 0%, 100% { opacity: 0; } 50% { opacity: var(--op, 0.25); } }
 .destello { opacity: 0; animation: destello var(--dur, 3s) ease-in-out var(--retraso, 0s) infinite; }
 @media (prefers-reduced-motion: reduce) { .destello { animation: none; } }
 
-/* Destello por letras (TextoBrillo): cada letra pasa «de golpe» a un morado muy claro (casi blanco) y vuelve al color del texto; el retraso por
+/* Destello por letras (TextoBrillo): cada letra pasa “de golpe” a un morado muy claro (casi blanco) y vuelve al color del texto; el retraso por
    letra lo pone el componente y --ciclo es la duración total (un tramo con el color y otro en reposo). */
 @keyframes brillo-letra {
   0% { color: var(--color-acento-claro); }
@@ -106,7 +106,7 @@
 .brillo-letra { animation: brillo-letra var(--ciclo, 3s) steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .brillo-letra { animation: none; } }
 
-/* Presencia en la sala: destello al entrar y desvanecido al salir (con «Pausar animaciones» quedan en su estado final). */
+/* Presencia en la sala: destello al entrar y desvanecido al salir (con “Pausar animaciones” quedan en su estado final). */
 @keyframes destello-entra { 0%, 60% { box-shadow: 0 0 14px var(--color-acento-claro); background: var(--color-primario-suave); } 100% { box-shadow: none; } }
 .destello-entra { animation: destello-entra 2.5s ease-out; }
 @keyframes desvanece-sale { from { opacity: 0.7; } to { opacity: 0; } }

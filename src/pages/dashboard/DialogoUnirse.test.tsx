@@ -35,7 +35,7 @@ describe('Unirse a una sala (US-08)', () => {
     expect(await screen.findByText('Dentro de la sala')).toBeInTheDocument();
   });
 
-  it.each(['', '   ', 'abc 123', 'abc-123'])('con «%s» avisa sin consultar al servidor', async (texto) => {
+  it.each(['', '   ', 'abc 123', 'abc-123'])('con “%s” avisa sin consultar al servidor', async (texto) => {
     dibujar();
     if (texto) await userEvent.type(campo(), texto);
     await userEvent.click(screen.getByRole('button', { name: 'Entrar' }));
@@ -53,7 +53,7 @@ describe('Unirse a una sala (US-08)', () => {
     expect(screen.queryByText('Dentro de la sala')).not.toBeInTheDocument();
   });
 
-  it('mientras consulta muestra «Conectando a la Sala…» y no deja enviar dos veces', async () => {
+  it('mientras consulta muestra “Conectando a la Sala…” y no deja enviar dos veces', async () => {
     obtenerSala.mockReturnValue(new Promise(() => {}));
     dibujar();
     await userEvent.type(campo(), 'abc{Enter}{Enter}');

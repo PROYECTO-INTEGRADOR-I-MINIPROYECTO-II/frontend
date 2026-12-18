@@ -13,7 +13,7 @@ const DETALLE: Record<MotivoErrorGoogle, string> = {
   'no-disponible': 'No pudimos conectar con Google. Inténtalo de nuevo en un momento.',
 };
 
-// Vista de Google (iniciar sesión, crear cuenta o, con `vincular`, vincular la cuenta desde «Editar perfil»): mientras se espera, el icono se arma desde líneas horizontales (overflow-hidden recorta las que entran desde
+// Vista de Google (iniciar sesión, crear cuenta o, con `vincular`, vincular la cuenta desde “Editar perfil”): mientras se espera, el icono se arma desde líneas horizontales (overflow-hidden recorta las que entran desde
 // fuera del panel); si falla, el icono pasa a rojo y se inclina, con el mensaje; si sale bien, queda armado.
 export default function VistaGoogle({ resultado, opciones, vincular = false }: { resultado: ResultadoGoogle; opciones: ReactNode; vincular?: boolean }) {
   return (

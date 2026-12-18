@@ -13,7 +13,7 @@ interface Props {
   onTecla?: (e: KeyboardEvent<HTMLDivElement>) => void;
   /** Cuando cambia (p. ej. otra vista dentro del mismo diálogo), el foco vuelve al primer control. */
   reenfocar?: unknown;
-  /** Selector de los controles que abren el diálogo: pulsarlos no cuenta como «fuera». */
+  /** Selector de los controles que abren el diálogo: pulsarlos no cuenta como “fuera”. */
   ignorarClic?: string;
   /** El resto de la página queda inactivo mientras está abierto (aria-modal y foco atrapado). */
   modal?: boolean;

@@ -30,7 +30,7 @@ const TITULOS: Record<FasePanel, string> = {
   google: 'Continuar con Google',
   username: 'Elige tu username',
   creando: 'Creando tu cuenta',
-  perfil: 'Completa tu perfil', // en modo «editar» se muestra «Editar perfil»
+  perfil: 'Completa tu perfil', // en modo “editar” se muestra “Editar perfil”
   editarUsername: 'Editar username',
   vincular: 'Vincular con Google',
   avanzadas: 'Opciones avanzadas',
@@ -39,7 +39,7 @@ const TITULOS: Record<FasePanel, string> = {
   eliminar: 'Eliminar cuenta',
 };
 
-// Colocación del panel: centrado en móvil; desde 768 px (md) pegado al pie, sobre «Iniciar sesión». Las clases md: anulan las de centrado.
+// Colocación del panel: centrado en móvil; desde 768 px (md) pegado al pie, sobre “Iniciar sesión”. Las clases md: anulan las de centrado.
 const COLOCACION =
   'fixed left-1/2 top-1/2 z-20 max-h-[calc(100dvh-2rem)] w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 ' +
   'md:absolute md:bottom-full md:left-0 md:top-auto md:max-h-[calc(100dvh-var(--footer-h,0px)-1rem)] md:w-[min(24rem,calc(100vw-2.5rem))] md:translate-x-0 md:translate-y-0';
@@ -55,8 +55,8 @@ interface Opcion {
   peligro?: boolean; // acción destructiva: se dibuja en rojo
 }
 
-// Panel de acceso que sube desde el pie, sobre «Iniciar sesión». Vistas: elegir método, manual, crear cuenta, Google, elegir username,
-// creando la cuenta y perfil. La cuenta se crea con el primer «Confirmar» (username, correo y contraseña, o username tras Google); el
+// Panel de acceso que sube desde el pie, sobre “Iniciar sesión”. Vistas: elegir método, manual, crear cuenta, Google, elegir username,
+// creando la cuenta y perfil. La cuenta se crea con el primer “Confirmar” (username, correo y contraseña, o username tras Google); el
 // perfil (foto, nombre y apellido) se personaliza después y ya no es parte de la creación.
 // Este archivo solo coordina: cada vista vive en login/, el diálogo es utils/ui/Dialogo y las reglas en auth/validaciones.
 export default function LoginPanel() {
@@ -64,7 +64,7 @@ export default function LoginPanel() {
   const registro = fase === 'registro';
   const { perfil, irAUsername, irACreando, irAPerfil, irAEditarUsername } = useLoginPanel();
   const { user } = useSession();
-  // Lo escrito en «Editar perfil» se recuerda por si se pasa a «Cambiar username» y se regresa.
+  // Lo escrito en “Editar perfil” se recuerda por si se pasa a “Cambiar username” y se regresa.
   const borrador = useRef<InicialPerfil | null>(null);
   const guardarBorrador = useCallback((d: InicialPerfil) => {
     borrador.current = d;
@@ -108,7 +108,7 @@ export default function LoginPanel() {
   }
   const form = useFormularioAcceso(registro, crearCuentaManual, iniciarSesion);
   const { limpiarAvisos } = form;
-  // Cerrar el panel. Si se abrió desde el enlace directo /perfil, se vuelve a la portada para que «Cuenta» pueda abrirlo de nuevo.
+  // Cerrar el panel. Si se abrió desde el enlace directo /perfil, se vuelve a la portada para que “Cuenta” pueda abrirlo de nuevo.
   function cerrarPanel(devolverFoco?: boolean) {
     cerrar(devolverFoco);
     if (pathname === '/perfil') navegar('/', { replace: true });
@@ -126,10 +126,10 @@ export default function LoginPanel() {
     }
     irAPerfil('editar', { ...perfil.inicial, ...(borrador.current ?? {}), username: perfil.inicial.username }, perfil.correo);
   }
-  // Datos del perfil con lo escrito (el borrador) para volver a «Editar perfil» sin perderlo.
+  // Datos del perfil con lo escrito (el borrador) para volver a “Editar perfil” sin perderlo.
   const inicialPerfil = (username = perfil.inicial.username): InicialPerfil => ({ ...perfil.inicial, ...(borrador.current ?? {}), username });
   const volverAlPerfil = (username?: string) => irAPerfil('editar', inicialPerfil(username), perfil.correo);
-  // Aplicar el cambio delicado ya aceptado. Éxito: de vuelta en «Editar perfil» con el aviso; error: el motivo sale en la confirmación
+  // Aplicar el cambio delicado ya aceptado. Éxito: de vuelta en “Editar perfil” con el aviso; error: el motivo sale en la confirmación
   // (o junto al campo si es el correo ya usado) y se puede volver a intentar o cancelar.
   async function aplicarCambio() {
     if (!pendiente || aplicando) return;
@@ -144,7 +144,7 @@ export default function LoginPanel() {
       } else {
         await api('/api/usuarios/yo', { method: 'PATCH', body: { correo: pendiente.valor } });
         // Al cambiar el correo Firebase invalida la sesión guardada (sus tokens se revocan): en vez de dejarla caer a la siguiente
-        // recarga, se cierra a propósito y se lleva a «Iniciar sesión» con el correo nuevo ya escrito.
+        // recarga, se cierra a propósito y se lleva a “Iniciar sesión” con el correo nuevo ya escrito.
         borrador.current = null;
         avisoAlCambiar.current = `Tu correo ahora es ${pendiente.valor}. Inicia sesión con él para continuar.`;
         form.cambiar.correo(pendiente.valor);
@@ -220,7 +220,7 @@ export default function LoginPanel() {
   useEffect(() => {
     if (resultadoGoogle.estado !== 'exito') return;
     if (fase === 'vincular') {
-      // Vincular: la sesión ya se refrescó y se vuelve a «Editar perfil», donde el icono de Google pasa a color.
+      // Vincular: la sesión ya se refrescó y se vuelve a “Editar perfil”, donde el icono de Google pasa a color.
       irAPerfil('editar', { ...perfil.inicial, ...(borrador.current ?? {}), username: perfil.inicial.username }, perfil.correo);
       return;
     }
@@ -289,7 +289,7 @@ export default function LoginPanel() {
       { tecla: '1', contenido: 'Aceptar', accion: () => void aplicarCambio(), primero: true },
       { tecla: '2', contenido: 'No, volver', accion: () => irA(pendiente?.tipo === 'correo' ? 'editarCorreo' : 'editarUsername') },
     ],
-    // El foco empieza en «Cancelar»: Enter nunca elimina la cuenta por descuido.
+    // El foco empieza en “Cancelar”: Enter nunca elimina la cuenta por descuido.
     eliminar: [
       { tecla: '1', contenido: 'Cancelar', accion: () => irA('avanzadas'), primero: true },
       { tecla: '2', contenido: 'Sí, eliminar mi cuenta', accion: () => void eliminarCuenta(), peligro: true },
@@ -310,7 +310,7 @@ export default function LoginPanel() {
             { contenido: 'Opciones avanzadas', accion: () => irA('avanzadas') },
             { contenido: 'Cerrar sesión', accion: salir },
           ])
-        : [{ tecla: '1', contenido: 'Confirmar', enviar: true }], // la cuenta ya existe: no hay «volver atrás»
+        : [{ tecla: '1', contenido: 'Confirmar', enviar: true }], // la cuenta ya existe: no hay “volver atrás”
   };
   const lista = (f: FasePanel, deshabilitadas: string[] = []) =>
     opciones[f].map((o) => (
@@ -424,7 +424,7 @@ export default function LoginPanel() {
               'Esta acción no se puede deshacer.',
               <>Se borran tu perfil y tu cuenta, y tu username (<strong>{perfil.inicial.username}</strong>) quedará libre.</>,
               'Se borran las salas que creaste, con todos sus mensajes.',
-              'Tus mensajes en salas de otras personas se conservan, pero aparecerán como «Usuario eliminado».',
+              'Tus mensajes en salas de otras personas se conservan, pero aparecerán como “Usuario eliminado”.',
               'Cerraremos tu sesión y volverás al inicio.',
             ]}
             enviando={aplicando}

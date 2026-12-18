@@ -15,13 +15,13 @@ export function useCampoUsername(id: string, inicial = '', actual?: string) {
   const [estado, setEstado] = useState<EstadoCampo>('vacio');
   const [error, setError] = useState<string | undefined>();
 
-  // Al editar, mientras el texto sea el username vigente el campo queda neutro (ni «disponible» ni error).
+  // Al editar, mientras el texto sea el username vigente el campo queda neutro (ni “disponible” ni error).
   const sinCambios = !!actual && normalizarUsername(valor) === normalizarUsername(actual);
   const cambiar = (v: string) => {
     setValor(v);
     setError(undefined);
   };
-  // Al terminar la comprobación se quita el «espera un momento»: ya no aplica y, si se quedara en rojo, parecería que algo falla.
+  // Al terminar la comprobación se quita el “espera un momento”: ya no aplica y, si se quedara en rojo, parecería que algo falla.
   const alEstado = useCallback((e: EstadoCampo) => {
     setEstado(e);
     if (e !== 'verificando' && e !== 'escribiendo') setError((m) => (m === MENSAJE_ESPERA ? undefined : m));
@@ -30,7 +30,7 @@ export function useCampoUsername(id: string, inicial = '', actual?: string) {
   /** Valida al enviar: true si se puede continuar; si no, muestra el error y lleva el foco al campo. */
   function validar(): boolean {
     let mensaje: string | undefined;
-    // «sin-comprobar»: la consulta falló; se deja continuar y el servidor confirma la unicidad al enviar.
+    // “sin-comprobar”: la consulta falló; se deja continuar y el servidor confirma la unicidad al enviar.
     if (sinCambios) return true; // sigue siendo el suyo: no hay nada que comprobar (quien llama decide qué hacer)
     if (estado === 'vacio') mensaje = 'Escribe tu username.';
     else if (estado === 'verificando' || estado === 'escribiendo') mensaje = MENSAJE_ESPERA;

@@ -14,7 +14,7 @@ import { useSalas } from './useSalas';
 
 type Aviso = { tipo: 'exito' | 'error'; texto: string };
 
-// «Mis salas» (US-06, 07, 08): las salas que creó la persona, crear una (y entrar como anfitrión), unirse a otra con su ID, copiar el ID,
+// “Mis salas” (US-06, 07, 08): las salas que creó la persona, crear una (y entrar como anfitrión), unirse a otra con su ID, copiar el ID,
 // editarlas y eliminarlas.
 export default function Dashboard() {
   useDocumentTitle('Mis salas');
@@ -59,7 +59,7 @@ export default function Dashboard() {
     window.setTimeout(() => contenedorCrear.current?.querySelector('button')?.focus(), 0); // el foco vuelve a quien abrió el diálogo
   }
 
-  // Crear una sala lleva directo a ella, como anfitrión (US-06): la Sala indica «Eres el anfitrión» y ahí está su ID para compartir.
+  // Crear una sala lleva directo a ella, como anfitrión (US-06): la Sala indica “Eres el anfitrión” y ahí está su ID para compartir.
   function alCrear(sala: Sala) {
     navegar(`/salas/${encodeURIComponent(sala.id)}`);
   }
@@ -72,7 +72,7 @@ export default function Dashboard() {
   function alEditada(sala: Sala) {
     cambiar((lista) => lista.map((s) => (s.id === sala.id ? { ...s, ...sala } : s)));
     setEditando(null);
-    setAviso({ tipo: 'exito', texto: `Cambios guardados en «${sala.nombre}».` });
+    setAviso({ tipo: 'exito', texto: `Cambios guardados en “${sala.nombre}”.` });
   }
 
   async function eliminar(sala: Sala) {
@@ -80,7 +80,7 @@ export default function Dashboard() {
     try {
       await eliminarSala(sala.id);
       cambiar((lista) => lista.filter((s) => s.id !== sala.id));
-      setAviso({ tipo: 'exito', texto: `Sala «${sala.nombre}» eliminada.` });
+      setAviso({ tipo: 'exito', texto: `Sala “${sala.nombre}” eliminada.` });
       contenedorCrear.current?.querySelector('button')?.focus(); // la tarjeta con el foco ya no existe
     } catch (err) {
       setAviso({ tipo: 'error', texto: err instanceof ApiError ? err.message : 'No pudimos eliminar la sala. Intenta de nuevo.' });
@@ -91,7 +91,7 @@ export default function Dashboard() {
   async function copiar(sala: Sala) {
     try {
       await navigator.clipboard.writeText(sala.id);
-      setAviso({ tipo: 'exito', texto: `ID de «${sala.nombre}» copiado.` });
+      setAviso({ tipo: 'exito', texto: `ID de “${sala.nombre}” copiado.` });
     } catch {
       setAviso({ tipo: 'error', texto: 'No pudimos copiar el ID. Selecciónalo y cópialo a mano.' });
     }
@@ -117,7 +117,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Región viva: los avisos («Sala creada», «ID copiado») se anuncian sin mover el foco. */}
+      {/* Región viva: los avisos (“Sala creada”, “ID copiado”) se anuncian sin mover el foco. */}
       <Mensaje tipo={aviso?.tipo ?? 'exito'} className={aviso ? `mt-5 border-2 px-4 py-3 ${aviso.tipo === 'error' ? 'border-error' : 'border-exito'}` : 'sr-only'}>
         {aviso?.texto}
       </Mensaje>

@@ -1,6 +1,6 @@
-// Texto clicable con la ondulación por letra (saltos cortos «por pasos») y una línea inferior que hace de subrayado.
+// Texto clicable con la ondulación por letra (saltos cortos “por pasos”) y una línea inferior que hace de subrayado.
 // El texto visible se oculta al lector de pantalla y se reemplaza por una versión sin partir en letras.
-// `claseLetra` permite colorear letras sueltas (p. ej. «Google»). Respeta «Pausar animaciones» (index.css).
+// `claseLetra` permite colorear letras sueltas (p. ej. “Google”). Respeta “Pausar animaciones” (index.css).
 export default function TextoOndulante({
   texto,
   claseLetra,

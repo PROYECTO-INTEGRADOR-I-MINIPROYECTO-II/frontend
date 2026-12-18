@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 
 // Línea entre dos columnas que se arrastra para cambiar el ancho de una de ellas (con puntero, táctil o teclado: flechas ±16 px,
-// Inicio y Fin van al mínimo y al máximo). `lado` dice qué columna cambia: «izq» crece al arrastrar a la derecha; «der», a la izquierda.
+// Inicio y Fin van al mínimo y al máximo). `lado` dice qué columna cambia: “izq” crece al arrastrar a la derecha; “der”, a la izquierda.
 // `valor` es el ancho de la columna en píxeles; quien lo usa limita el rango (min, max) y lo guarda.
 const PASO = 16;
 

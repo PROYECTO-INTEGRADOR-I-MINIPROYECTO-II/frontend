@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useFuenteCampos, type FuenteCampos } from '../../hooks/useFuenteCampos';
 import BotonFuente from './BotonFuente';
 
-// Campo de texto rectangular con la tipografía elegida en Ajustes (Press Start 2P de fábrica) y, junto a la etiqueta, el botón «Aa» que la
+// Campo de texto rectangular con la tipografía elegida en Ajustes (Press Start 2P de fábrica) y, junto a la etiqueta, el botón “Aa” que la
 // cambia solo en ESTE campo. Es el campo para formularios con
 // cuadro (nombre y descripción de una sala…); con `multilinea` es un área de texto. Etiqueta, ayuda y error van enlazados con
 // aria-describedby; el error pone el borde en rojo y aria-invalid.

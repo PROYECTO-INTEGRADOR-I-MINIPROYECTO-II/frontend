@@ -30,7 +30,7 @@ beforeEach(() => {
   crearSala.mockReset();
 });
 
-describe('Dashboard «Mis salas» (US-06)', () => {
+describe('Dashboard “Mis salas” (US-06)', () => {
   it('muestra el estado de carga y luego el mensaje amigable si no hay salas', async () => {
     listarSalas.mockResolvedValue([]);
     dibujar();

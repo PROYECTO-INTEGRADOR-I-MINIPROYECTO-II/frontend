@@ -1,4 +1,4 @@
-// Etiqueta del atajo de una opción, en morado y tipografía pixel: «[1]», «[2]»… o «[TAB]» cuando no hay número y a esa opción
+// Etiqueta del atajo de una opción, en morado y tipografía pixel: “[1]”, “[2]”… o “[TAB]” cuando no hay número y a esa opción
 // se llega recorriendo con la tecla Tab. Es decorativa (aria-hidden): el atajo real se declara en el control (aria-keyshortcuts).
 export default function EtiquetaTecla({ tecla, className = '' }: { tecla: string; className?: string }) {
   return (

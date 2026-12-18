@@ -30,7 +30,7 @@ interface Props {
   ayuda?: string;
   /** Avisa del estado para que el formulario sepa si puede enviar (p. ej. no si está ocupado). */
   onEstado?: (e: EstadoCampo) => void;
-  /** Muestra el botón «Aa» que cambia la tipografía de los campos destacados. */
+  /** Muestra el botón “Aa” que cambia la tipografía de los campos destacados. */
   selectorFuente?: boolean;
   autoComplete?: string;
   /** Valores que no se comprueban: el campo queda neutro (ver `useEstadoCampo`). */
@@ -60,7 +60,7 @@ export default function CampoDestacado({ id, etiqueta, valor, onCambio, analizar
   const conClic = useRef(false); // el foco viene de un clic: se respeta el lugar pulsado
   const [sel, setSel] = useState(0);
   const [pos, setPos] = useState({ x: 0, y: 0 });
-  // Tipografía: la de Ajustes, salvo que este campo la haya cambiado con su botón «Aa» (solo vale para él).
+  // Tipografía: la de Ajustes, salvo que este campo la haya cambiado con su botón “Aa” (solo vale para él).
   const porDefecto = useFuenteCampos();
   const [propia, setPropia] = useState<FuenteCampos | null>(null);
   const clara = (propia ?? porDefecto) === 'clara';

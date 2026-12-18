@@ -61,7 +61,7 @@ export default function Ajustes() {
         <div className="border-t border-borde pt-8">
           <p id="fuente-titulo" className="font-semibold">Tipografía de los campos de texto</p>
           <p id="fuente-ayuda" className="mt-1 text-sm text-texto-secundario">
-            La letra con la que se escribe en los campos (username, nombre, sala…). Cada campo tiene además su botón «Aa» para cambiarla solo en él.
+            La letra con la que se escribe en los campos (username, nombre, sala…). Cada campo tiene además su botón “Aa” para cambiarla solo en él.
           </p>
           <div role="radiogroup" aria-labelledby="fuente-titulo" aria-describedby="fuente-ayuda" className="mt-4 grid grid-cols-2 gap-3">
             {([['pixel', 'Pixel', 'Press Start 2P', 'font-pixel text-[11px]'], ['clara', 'Clara', 'Geist', 'font-sans text-base']] as const).map(([valor, nombre, detalle, clase]) => (

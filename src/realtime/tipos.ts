@@ -1,6 +1,6 @@
 import type { Sala } from '../api/salas';
 
-// Contratos de tiempo real con la API (Socket.IO): ver «Tiempo real» en el README del backend.
+// Contratos de tiempo real con la API (Socket.IO): ver “Tiempo real” en el README del backend.
 export type { Sala };
 export interface Integrante {
   uid: string;

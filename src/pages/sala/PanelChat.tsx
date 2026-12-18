@@ -6,7 +6,7 @@ const HORA = new Intl.DateTimeFormat('es', { timeStyle: 'short' });
 const SIN_ENTRADAS: Novedad[] = [];
 
 type Linea = { clave: string; creado: string; mensaje?: Mensaje; entrada?: Novedad };
-/** Un mensaje que ya salió del campo pero aún no está confirmado: «enviando» o «no se envió». */
+/** Un mensaje que ya salió del campo pero aún no está confirmado: “enviando” o “no se envió”. */
 type Pendiente = { id: number; texto: string; motivo?: string };
 
 interface Props {
@@ -23,7 +23,7 @@ interface Props {
 }
 
 // Chat de la sala: mensajes en orden (autor, hora, texto) y el campo para escribir; Enter envía. Baja solo al llegar algo nuevo, salvo
-// que se estén leyendo mensajes anteriores: entonces aparece la barra de «mensajes nuevos». Los anuncios al lector de pantalla los hace
+// que se estén leyendo mensajes anteriores: entonces aparece la barra de “mensajes nuevos”. Los anuncios al lector de pantalla los hace
 // la sala (así también se oyen con el chat plegado), por eso este registro no se anuncia solo.
 export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, conectado, enviar, clara, hayMas, anteriores, cargarAnteriores }: Props) {
   const fuente = clara ? 'font-sans text-sm' : 'font-pixel text-[11px] leading-5';
@@ -89,7 +89,7 @@ export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, co
   }, []);
 
   // El campo se vacía en el mismo instante del envío (no cuando responde el servidor): así lo que se escriba después es del mensaje
-  // siguiente y no se pierde. Cada mensaje queda como «enviando» y, si falla, como «no se envió» con su reintento.
+  // siguiente y no se pierde. Cada mensaje queda como “enviando” y, si falla, como “no se envió” con su reintento.
   async function mandar(id: number, limpio: string) {
     const motivo = await enviar(limpio);
     setPendientes((p) => (motivo ? p.map((x) => (x.id === id ? { ...x, motivo } : x)) : p.filter((x) => x.id !== id)));
@@ -139,7 +139,7 @@ export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, co
         tabIndex={0}
         onScroll={(e) => {
           const el = e.currentTarget;
-          // Solo cuenta como «leyendo arriba» si la persona sube: que la lista encoja no lo es.
+          // Solo cuenta como “leyendo arriba” si la persona sube: que la lista encoja no lo es.
           if (el.scrollHeight - el.scrollTop - el.clientHeight < 24) {
             alFinal.current = true;
             setNuevos(0);
@@ -224,7 +224,7 @@ export default function PanelChat({ mensajes, entradas = SIN_ENTRADAS, miUid, co
             aria-describedby="mensaje-limite"
             className={`min-w-0 flex-1 border-2 border-texto bg-fondo px-3 py-2 ${fuente}`}
           />
-          {/* Solo el icono (avión de papel); su nombre accesible es «Enviar mensaje». */}
+          {/* Solo el icono (avión de papel); su nombre accesible es “Enviar mensaje”. */}
           <button
             type="submit"
             aria-label="Enviar mensaje"

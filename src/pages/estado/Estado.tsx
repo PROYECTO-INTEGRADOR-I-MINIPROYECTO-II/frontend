@@ -28,7 +28,7 @@ function Fila({ estado, label }: { estado: Check; label: string }) {
         {tag}
       </span>
       <span>
-        {label} — {texto}
+        {label}: {texto}
       </span>
     </li>
   );
@@ -57,7 +57,7 @@ export default function Estado() {
   }, [attempt]);
 
   const retry = () => setAttempt((n) => n + 1);
-  // Sin red no se puede comprobar nada: un solo mensaje claro en lugar de «conectada» y un error repetido.
+  // Sin red no se puede comprobar nada: un solo mensaje claro en lugar de “conectada” y un error repetido.
   const [enLinea, setEnLinea] = useState(() => navigator.onLine);
   useEffect(() => {
     const alCambiar = () => setEnLinea(navigator.onLine);
