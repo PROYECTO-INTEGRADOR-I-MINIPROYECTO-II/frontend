@@ -14,6 +14,7 @@ import Boton from '../../utils/ui/Boton';
 import Mensaje from '../../utils/ui/Mensaje';
 import DialogoCrearSala from '../dashboard/DialogoCrearSala';
 import AudiosLlamada from './AudiosLlamada';
+import CopiarIdSala from './CopiarIdSala';
 import DialogoLlamada from './DialogoLlamada';
 import { Anunciador, AvisoPresencia, usePresenciaReciente } from './Presencia';
 import SalaEliminada from './SalaEliminada';
@@ -275,7 +276,7 @@ export default function Sala() {
         {centrada && <span aria-hidden="true" />}
         <div className={centrada ? 'min-w-0 text-center' : compacto ? 'flex min-w-0 flex-1 items-baseline gap-3' : 'min-w-0 flex-1'}>
           <h1 className={`truncate font-pixel text-[11px] leading-5 ${compacto ? 'max-w-[45%] shrink-0' : ''}`}>{sala.nombre}</h1>
-          <p className="min-w-0 truncate text-xs text-texto-secundario">{esAnfitrion ? 'Eres el anfitrión' : 'Participante'} · ID: {sala.id}</p>
+          <p className="min-w-0 truncate text-xs text-texto-secundario">{esAnfitrion ? 'Eres el anfitrión' : 'Participante'} · <CopiarIdSala id={sala.id} /></p>
         </div>
         <div className={`flex shrink-0 items-center gap-2 ${centrada ? 'justify-end' : ''}`}>
           {/* Con «salir» armado, en pantallas estrechas se ocultan la tipografía, la vista y la información para que quepa el aviso; el botón de contraste se queda. */}

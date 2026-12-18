@@ -4,6 +4,7 @@ import { estadoDe, presentadorDe, type MedioPunto } from '../../llamada/puntos';
 import type { Llamada } from '../../llamada/useLlamada';
 import { IconoPixel } from '../../utils/retro/PixelIcon';
 import { columnasDe, type Flecha } from './anclas';
+import { manejarAtajo } from './atajos';
 import BarraLlamada from './BarraLlamada';
 import IndicadorMedios from './IndicadorMedios';
 import Presentacion from './Presentacion';
@@ -81,7 +82,7 @@ export default function Tablero({ t, anfitrionUid, clara, compacto, llamada, med
   const presentaFuera = llamada.fase === 'fuera' ? llamada.presencia.find((p) => p.pantalla) : undefined;
 
   return (
-    <section aria-label="Tablero de la sala" className={`flex min-h-0 min-w-0 flex-1 flex-col ${compacto ? 'p-2' : 'p-3'} ${fuente}`}>
+    <section aria-label="Tablero de la sala" onKeyDown={(e) => manejarAtajo(e, llamada)} className={`flex min-h-0 min-w-0 flex-1 flex-col ${compacto ? 'p-2' : 'p-3'} ${fuente}`}>
       {presentaFuera && (
         <p className="mb-2 flex items-center justify-center gap-2 rounded-lg border-2 border-texto px-2 py-1 text-center">
           <IconoPixel nombre="presentar" className="shrink-0" />

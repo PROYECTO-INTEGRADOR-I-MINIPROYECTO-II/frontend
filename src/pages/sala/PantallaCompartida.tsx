@@ -102,8 +102,10 @@ export default function PantallaCompartida({ stream, nombre }: { stream: MediaSt
     accion();
   }
 
+  // Se mueve con el botón central o, ya acercado, arrastrando con el botón principal o el dedo (así también en el celular).
   function alPulsar(e: PointerEvent) {
-    if (e.button !== 1) return;
+    const arrastraConPrincipal = e.button === 0 && vista.s > 1 && !(e.target as HTMLElement).closest('button');
+    if (e.button !== 1 && !arrastraConPrincipal) return;
     e.preventDefault();
     arrastre.current = { x: e.clientX, y: e.clientY };
     marco.current!.setPointerCapture?.(e.pointerId);
@@ -133,6 +135,7 @@ export default function PantallaCompartida({ stream, nombre }: { stream: MediaSt
       onPointerCancel={soltar}
       onMouseDown={(e) => e.button === 1 && e.preventDefault()}
       onAuxClick={(e) => e.preventDefault()}
+      style={vista.s > 1 ? { touchAction: 'none' } : undefined}
       className={`group relative min-h-24 flex-1 overflow-hidden rounded-2xl border-2 border-texto bg-black [&:fullscreen]:rounded-none [&:fullscreen]:border-0 ${vista.s > 1 ? 'cursor-move' : ''}`}
     >
       <video
@@ -152,9 +155,16 @@ export default function PantallaCompartida({ stream, nombre }: { stream: MediaSt
           Cargando la pantalla{nombre ? ` de ${nombre}` : ''}…
         </p>
       )}
+      {lista && (
+        // Acercar y alejar con botones: sirven con el dedo y para quien no tiene rueda (se probó con quien no encontró cómo hacer zoom).
+        <div role="group" aria-label="Zoom de la pantalla compartida" className="absolute bottom-2 left-2 flex gap-1">
+          <button type="button" onClick={() => acercar(1 / PASO)} disabled={vista.s <= 1} aria-label="Alejar" title="Alejar (−)" className={`grid size-9 place-items-center font-pixel text-sm disabled:opacity-40 ${boton}`}>−</button>
+          <button type="button" onClick={() => acercar(PASO)} disabled={vista.s >= MAXIMO} aria-label="Acercar" title="Acercar (+)" className={`grid size-9 place-items-center font-pixel text-sm disabled:opacity-40 ${boton}`}>+</button>
+        </div>
+      )}
       {vista.s > 1 && (
         <button type="button" onClick={() => setVista(ENTERA)} title="Ver la pantalla entera" className={`absolute bottom-2 right-2 px-2 py-1 font-sans text-xs ${boton}`}>
-          {Math.round(vista.s * 100)} % · Restablecer
+          {Math.round(vista.s * 100)} % · Arrastra para mover · Restablecer
         </button>
       )}
       {sePuedeAmpliar && (

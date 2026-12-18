@@ -30,7 +30,14 @@ export default function Presentacion({ presentador, puntos, punto, alDetener }: 
           </button>
         )}
       </div>
-      <PantallaCompartida stream={stream} nombre={mio ? '' : nombre} />
+      {mio ? (
+        // Tu propia pantalla no se muestra aquí: el navegador captura una pantalla que se contiene a sí misma y, en pantalla completa, se llena de artefactos y brillo verde.
+        <div className="grid min-h-24 flex-1 place-items-center rounded-2xl border-2 border-dashed border-texto px-4 text-center font-sans text-sm text-texto-secundario">
+          Estás compartiendo tu pantalla y los demás la ven. Aquí no se repite para evitar fallos de imagen.
+        </div>
+      ) : (
+        <PantallaCompartida stream={stream} nombre={nombre} />
+      )}
       <ul aria-label="Personas en la llamada" className="flex shrink-0 gap-2 overflow-x-auto">
         {puntos.map((p, i) => (
           <li key={p.uid} className="h-20 w-32 shrink-0 sm:h-24 sm:w-40">

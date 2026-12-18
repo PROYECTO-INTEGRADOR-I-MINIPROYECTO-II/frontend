@@ -19,7 +19,7 @@ describe('Pantalla compartida: acercar, mover y pantalla completa', () => {
     render(<PantallaCompartida stream={null} nombre="Ana" />);
     fireEvent.wheel(marco(), { deltaY: -Math.log(2) / 0.002, clientX: 200, clientY: 100 });
     expect(video().style.transform).toBe('translate(-200px, -100px) scale(2)');
-    expect(screen.getByRole('button', { name: '200 % · Restablecer' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '200 % · Arrastra para mover · Restablecer' })).toBeInTheDocument();
     fireEvent.wheel(marco(), { deltaY: 5000 });
     expect(video().style.transform).toBe('translate(0px) scale(1)');
   });
@@ -35,6 +35,23 @@ describe('Pantalla compartida: acercar, mover y pantalla completa', () => {
     fireEvent.pointerUp(marco());
     fireEvent.pointerMove(marco(), { clientX: 0, clientY: 0 });
     expect(video().style.transform).toBe('translate(0px) scale(2)');
+  });
+
+  it('tiene botones para acercar y alejar, y ya acercada se mueve arrastrando con el botón principal o el dedo', () => {
+    render(<PantallaCompartida stream={null} nombre="Ana" />);
+    expect(screen.queryByRole('button', { name: 'Acercar' })).not.toBeInTheDocument(); // aún sin imagen
+    Object.defineProperty(video(), 'videoWidth', { configurable: true, value: 640 });
+    fireEvent.playing(video());
+    const alejar = screen.getByRole('button', { name: 'Alejar' });
+    expect(alejar).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Acercar' }));
+    expect(video().style.transform).toBe('translate(-50px, -25px) scale(1.25)');
+    fireEvent.pointerDown(marco(), { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(marco(), { clientX: 90, clientY: 100 });
+    expect(video().style.transform).toBe('translate(-60px, -25px) scale(1.25)');
+    fireEvent.pointerUp(marco());
+    fireEvent.click(alejar);
+    expect(video().style.transform).toBe('translate(0px) scale(1)');
   });
 
   it('con el teclado se acerca, se mueve y se restablece', () => {
