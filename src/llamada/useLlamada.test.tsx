@@ -293,6 +293,29 @@ describe('controles de la llamada (adelanta US-13)', () => {
     expect(r.result.current.anuncio).toBe('Activaste tu micrófono.');
   });
 
+  it('ensordecerse dentro de la llamada lo avisa a los demás (H-07) y volver a escuchar lo quita', async () => {
+    respuestas.set('rtc:unirse', { pares: [ana] });
+    const r = montar();
+    await entrar(r, streamDe('audio', 'video'));
+    act(() => r.result.current.alternarEnsordecer());
+    expect(medios().at(-1)).toEqual({ salaId: 'S1', audio: true, video: true, ensordecido: true });
+    expect(r.result.current.local).toMatchObject({ ensordecido: true });
+    act(() => r.result.current.alternarEnsordecer());
+    expect(medios().at(-1)).toEqual({ salaId: 'S1', audio: true, video: true });
+  });
+
+  it('muestra cuando otra persona se ensordece y lo anuncia', async () => {
+    respuestas.set('rtc:unirse', { pares: [ana] });
+    const r = montar();
+    await entrar(r, streamDe('audio', 'video'));
+    await desdeElServidor('rtc:medios', { salaId: 'S1', socketId: 'A', uid: 'ua', audio: true, video: true, ensordecido: true });
+    expect(r.result.current.pares[0]).toMatchObject({ ensordecido: true });
+    expect(r.result.current.anuncio).toBe('Ana se ensordeció: no escucha a los demás.');
+    await desdeElServidor('rtc:medios', { salaId: 'S1', socketId: 'A', uid: 'ua', audio: true, video: true });
+    expect(r.result.current.pares[0]).toMatchObject({ ensordecido: false });
+    expect(r.result.current.anuncio).toBe('Ana volvió a escuchar a los demás.');
+  });
+
   it('apagar la cámara la suelta de verdad (se apaga la luz) y deja de enviar video', async () => {
     respuestas.set('rtc:unirse', { pares: [ana] });
     const r = montar();

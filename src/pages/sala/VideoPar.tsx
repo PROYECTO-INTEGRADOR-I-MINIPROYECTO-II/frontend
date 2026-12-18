@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 // Imagen de una persona de la llamada (o tu vista previa). Siempre en mudo: el audio de los demás lo reproduce `AudiosLlamada`, que no depende de que el
 // tablero esté a la vista. Es decorativo para el lector de pantalla: el nombre y el estado los dice el punto del tablero.
-export default function VideoPar({ stream, visible, espejo = false }: { stream: MediaStream; visible: boolean; espejo?: boolean }) {
+export default function VideoPar({ stream, visible, espejo = false, ajuste = 'cover' }: { stream: MediaStream; visible: boolean; espejo?: boolean; /** `contain` para una pantalla compartida: se ve entera, sin recortar. */ ajuste?: 'cover' | 'contain' }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -20,7 +20,7 @@ export default function VideoPar({ stream, visible, espejo = false }: { stream: 
       playsInline
       muted
       aria-hidden="true"
-      className={visible ? `absolute inset-0 size-full rounded-2xl object-cover ${espejo ? '-scale-x-100' : ''}` : 'pointer-events-none absolute size-px opacity-0'}
+      className={visible ? `absolute inset-0 size-full rounded-2xl ${ajuste === 'contain' ? 'object-contain' : 'object-cover'} ${espejo ? '-scale-x-100' : ''}` : 'pointer-events-none absolute size-px opacity-0'}
     />
   );
 }

@@ -7,11 +7,13 @@ import Mensaje from '../../utils/ui/Mensaje';
 
 // Botón cuadrado con solo un icono; su nombre accesible (y el texto al apuntarlo) lo da `etiqueta`, que cambia según el estado.
 // Apagado va en rojo y tachado: la raya lo distingue sin depender del color. Activo (presentando) va relleno.
-function BotonIcono({ id, icono, etiqueta, ayuda, apagado = false, peligro = false, deshabilitado = false, activo = false, sinSoporte = false, alPulsar, pequeno }: {
+function BotonIcono({ id, icono, etiqueta, ayuda, atajo, apagado = false, peligro = false, deshabilitado = false, activo = false, sinSoporte = false, alPulsar, pequeno }: {
   id: string;
   icono: NombreIcono;
   etiqueta: string;
   ayuda?: string;
+  /** Tecla que hace lo mismo con el foco en el tablero; se muestra en el texto al apuntar. */
+  atajo?: string;
   apagado?: boolean;
   peligro?: boolean;
   deshabilitado?: boolean;
@@ -30,7 +32,8 @@ function BotonIcono({ id, icono, etiqueta, ayuda, apagado = false, peligro = fal
       disabled={deshabilitado}
       aria-disabled={sinSoporte || undefined}
       aria-label={etiqueta}
-      title={ayuda ?? etiqueta}
+      title={`${ayuda ?? etiqueta}${atajo ? ` (${atajo})` : ''}`}
+      aria-keyshortcuts={atajo}
       className={`relative grid ${pequeno ? 'size-9' : 'size-11'} place-items-center border-2 disabled:cursor-not-allowed disabled:opacity-45 aria-disabled:opacity-45 ${activo ? 'bg-texto text-fondo' : 'bg-fondo'} ${
         rojo ? 'border-error text-error hover:bg-error hover:text-fondo focus-visible:bg-error focus-visible:text-fondo' : 'border-texto hover:bg-texto hover:text-fondo focus-visible:bg-texto focus-visible:text-fondo'
       }`}
@@ -72,11 +75,12 @@ export default function BarraLlamada({ llamada, alUnirse, compacto }: { llamada:
               etiqueta={ensordecido ? 'Dejar de ensordecer' : 'Ensordecer'}
               ayuda={ensordecido ? 'Volver a escuchar a los demás' : 'Dejar de escuchar a los demás (solo para ti)'}
               apagado={ensordecido}
+              atajo="D"
               alPulsar={alternarEnsordecer}
               pequeno={pequeno}
             />
-            <BotonIcono id="boton-microfono-llamada" icono="microfono" etiqueta={local?.audio ? 'Silenciar micrófono' : 'Activar micrófono'} apagado={!local?.audio} deshabilitado={ocupado === 'audio'} alPulsar={() => void alternarMicrofono()} pequeno={pequeno} />
-            <BotonIcono id="boton-camara-llamada" icono="camara" etiqueta={presentando ? 'Cámara en pausa mientras presentas' : local?.video ? 'Apagar cámara' : 'Encender cámara'} apagado={!presentando && !local?.video} deshabilitado={presentando || ocupado === 'video'} alPulsar={() => void alternarCamara()} pequeno={pequeno} />
+            <BotonIcono id="boton-microfono-llamada" icono="microfono" atajo="M" etiqueta={local?.audio ? 'Silenciar micrófono' : 'Activar micrófono'} apagado={!local?.audio} deshabilitado={ocupado === 'audio'} alPulsar={() => void alternarMicrofono()} pequeno={pequeno} />
+            <BotonIcono id="boton-camara-llamada" icono="camara" atajo="V" etiqueta={presentando ? 'Cámara en pausa mientras presentas' : local?.video ? 'Apagar cámara' : 'Encender cámara'} apagado={!presentando && !local?.video} deshabilitado={presentando || ocupado === 'video'} alPulsar={() => void alternarCamara()} pequeno={pequeno} />
             <BotonIcono
               id="boton-pantalla-llamada"
               icono="presentar"
