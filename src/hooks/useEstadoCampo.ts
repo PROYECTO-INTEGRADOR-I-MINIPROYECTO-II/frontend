@@ -16,7 +16,7 @@ interface Opciones {
   /** Consulta si el valor está libre (true = libre). Sin esto no hay comprobación de unicidad. */
   verificar?: (valor: string) => Promise<boolean>;
   mensajeOcupado?: (valor: string) => string;
-  /** Valores que no se comprueban (p. ej. el username que ya es de la persona al editarlo): el campo queda neutro, sin «disponible». */
+  /** Valores que no se comprueban (p. ej. el username que ya es de la persona al editarlo): el campo queda neutro, sin “disponible”. */
   omitir?: (valor: string) => boolean;
 }
 
@@ -44,7 +44,7 @@ export function useEstadoCampo(valor: string, opciones: Opciones): { estado: Est
         if (vigente) setTardio({ valor, estado: libre ? 'disponible' : 'ocupado' });
       } catch (err) {
         if (!vigente) return;
-        // El servidor dice que no es un username válido: se trata como inválido. Cualquier otro fallo (p. ej. sin red) no deja el campo en «verificando».
+        // El servidor dice que no es un username válido: se trata como inválido. Cualquier otro fallo (p. ej. sin red) no deja el campo en “verificando”.
         if (err instanceof ApiError && err.code === 'USERNAME_INVALID') setTardio({ valor, estado: 'invalido', mensaje: err.message });
         else setTardio({ valor, estado: 'sin-comprobar' });
       }
@@ -57,7 +57,7 @@ export function useEstadoCampo(valor: string, opciones: Opciones): { estado: Est
 
   if (analisis.tipo === 'vacio') return { estado: 'vacio' };
   if (analisis.tipo === 'invalido') return { estado: 'invalido', mensaje: analisis.mensaje };
-  // El resultado tardío solo vale para el texto con el que se pidió (si se sigue escribiendo, vuelve a «escribiendo»).
+  // El resultado tardío solo vale para el texto con el que se pidió (si se sigue escribiendo, vuelve a “escribiendo”).
   const t = tardio?.valor === valor ? tardio.estado : null;
   if (t === 'invalido') return { estado: 'invalido', mensaje: tardio?.mensaje };
   if (t === 'corto') return { estado: 'corto', mensaje: analisis.mensaje };

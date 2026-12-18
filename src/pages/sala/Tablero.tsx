@@ -60,7 +60,7 @@ function Punto({ i, persona, anfitrionUid, anclada, grande = false, miniatura = 
 }
 
 // Llamada de la sala, solo para ti: aquí están las personas que están en la llamada, también para quien aún no se ha unido (que ve un icono de cámara donde
-// alguien la comparte, en vez de su video). Las demás personas de la sala se ven en «Integrantes». El diseño (Cuadrícula, Orador
+// alguien la comparte, en vez de su video). Las demás personas de la sala se ven en “Integrantes”. El diseño (Cuadrícula, Orador
 // o Presentación) se elige en la cabecera y con las anclas fijas a las personas en sus puntos.
 // Cada punto muestra el video de su persona si está en la llamada (US-12). Cuando alguien comparte pantalla (US-14), esta pasa a ser lo principal.
 export default function Tablero({ t, anfitrionUid, clara, compacto, llamada, medios, alUnirse }: { t: EstadoTablero; anfitrionUid: string; clara: boolean; compacto: boolean; llamada: Llamada; medios: Map<string, MedioPunto>; alUnirse: () => void }) {

@@ -33,7 +33,7 @@ export async function fetchBase(signal?: AbortSignal): Promise<BaseInfo> {
     throw new ApiError(body?.error?.message ?? `Error ${res.status} al consultar la API.`, res.status);
   }
   // Una respuesta 200 que no es JSON (p. ej. el index.html de la propia web cuando VITE_API_URL no apunta a la API) no debe llegar
-  // como un error de parseo: se explica en palabras y cuenta como «la API no respondió».
+  // como un error de parseo: se explica en palabras y cuenta como “la API no respondió”.
   try {
     return await res.json();
   } catch {

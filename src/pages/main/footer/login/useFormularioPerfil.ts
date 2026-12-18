@@ -41,7 +41,7 @@ export function useFormularioPerfil({ inicial, modo, google = false, alGuardar, 
   const analizarNombres = (v: string) => analizarNombre(v, resto(apellidos));
   const analizarApellidos = (v: string) => analizarNombre(v, resto(nombres));
 
-  // Resumen: nombre vacío o inválido es error; apellido y foto vacíos son «E» (opcional vacío); «…» mientras se comprueba el username.
+  // Resumen: nombre vacío o inválido es error; apellido y foto vacíos son “E” (opcional vacío); “…” mientras se comprueba el username.
   const indicadores: Indicador[] = [
     { nombre: 'Nombre', estado: estados.nombres === 'escribiendo' ? 'ok' : estados.nombres === 'vacio' && opcional ? 'vacio' : 'error' },
     { nombre: 'Apellido', estado: estados.apellidos === 'escribiendo' ? 'ok' : estados.apellidos === 'vacio' ? 'vacio' : 'error' },
@@ -53,7 +53,7 @@ export function useFormularioPerfil({ inicial, modo, google = false, alGuardar, 
 
   useEffect(() => setErrorNombres(undefined), [nombres]);
 
-  // Lo escrito se recuerda por si se va a «Cambiar username» y se regresa.
+  // Lo escrito se recuerda por si se va a “Cambiar username” y se regresa.
   useEffect(() => alBorrador?.({ username: inicial.username, nombres: nombreFinal, apellidos, foto: foto?.startsWith('blob:') ? null : foto }), [alBorrador, inicial.username, nombreFinal, apellidos, foto]);
 
   async function enviar(e: FormEvent) {

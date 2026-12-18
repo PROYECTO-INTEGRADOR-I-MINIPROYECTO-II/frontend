@@ -15,7 +15,7 @@ function Audio({ stream, ensordecido }: { stream: MediaStream; ensordecido: bool
 }
 
 // El audio de quienes están en la llamada. Vive en la sala y no en el tablero: sigue sonando aunque la columna de la llamada esté plegada.
-// «Ensordecer» los deja en mudo solo para esta persona.
+// “Ensordecer” los deja en mudo solo para esta persona.
 export default function AudiosLlamada({ pares, ensordecido }: { pares: Par[]; ensordecido: boolean }) {
   return (
     <div hidden>

@@ -54,7 +54,7 @@ export default function DialogoCrearSala({ alCerrar, alCrear, editar }: { alCerr
         className="fixed left-1/2 top-1/2 z-30 max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto"
       >
         <form onSubmit={enviar} noValidate className="grid gap-5 p-4 sm:p-6">
-          {!editar && <p className="text-sm text-texto-secundario">Tu sala es privada: solo entra quien tenga su ID. Podrás compartirlo desde «Mis salas».</p>}
+          {!editar && <p className="text-sm text-texto-secundario">Tu sala es privada: solo entra quien tenga su ID. Podrás compartirlo desde “Mis salas”.</p>}
           <CampoPixel
             id="sala-nombre"
             etiqueta="Nombre"

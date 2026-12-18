@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import TextoVivo from './TextoVivo';
 
-// Opción al estilo de los juegos de texto: «[1]» a la izquierda (siempre en el morado de acento, sin cambiar al apuntar) y el texto
+// Opción al estilo de los juegos de texto: “[1]” a la izquierda (siempre en el morado de acento, sin cambiar al apuntar) y el texto
 // centrado. La tecla solo actúa con el foco dentro del panel y fuera de un campo (lo gestiona el contenedor), así que no interfiere
 // al escribir (WCAG 2.1.4); Tab + Enter también sirve. tipo="submit" la hace el botón de envío del formulario.
 // `deshabilitada`: se ve en gris y no hace nada, pero sigue enfocable (aria-disabled) para que se pueda leer que está bloqueada;

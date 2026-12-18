@@ -48,7 +48,7 @@ export function useSala(id: string) {
     let eliminada = false;
     let pendientes: Mensaje[] = [];
     let salaActualizada: Sala | undefined;
-    /** Quiénes había en la última presencia recibida; null hasta la primera (los que ya estaban no «entran»). */
+    /** Quiénes había en la última presencia recibida; null hasta la primera (los que ya estaban no “entran”). */
     let presentes: Map<string, Integrante> | null = null;
     const novedad = (n: Omit<Novedad, 'n'>): Novedad => ({ ...n, n: ++contador.current });
     const limpiarEntrada = () => {
@@ -61,7 +61,7 @@ export function useSala(id: string) {
       limpiarEntrada();
       if (vigente) setEstado({ fase: 'error', mensaje });
     };
-    // Si ya se estaba dentro, se avisa y se vuelve a «Mis salas»; si aún se estaba entrando, es un error de entrada.
+    // Si ya se estaba dentro, se avisa y se vuelve a “Mis salas”; si aún se estaba entrando, es un error de entrada.
     const quitada = () => {
       eliminada = true;
       limpiarEntrada();
@@ -76,7 +76,7 @@ export function useSala(id: string) {
       s.timeout(8000).emit('sala:unirse', { id }, (err: Error | null, res?: Respuesta<{ sala: Sala; mensajes?: Mensaje[]; hayMas?: boolean }>) => {
         if (!vigente || turno !== intento) return;
         if (err) return fallo(SIN_RESPUESTA);
-        // Al reconectar, «no existe» significa que la borraron mientras no había conexión.
+        // Al reconectar, “no existe” significa que la borraron mientras no había conexión.
         if (res?.error?.code === 'NOT_FOUND' && actual.current.fase === 'lista') return quitada();
         if (res?.error || !res?.sala) return fallo(res?.error?.message ?? 'No pudimos entrar a la sala.');
         const sala = salaActualizada ?? res.sala;

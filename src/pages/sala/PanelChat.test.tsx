@@ -36,7 +36,7 @@ describe('PanelChat', () => {
     expect(screen.getByRole('button', { name: 'Enviar mensaje' })).toBeDisabled();
   });
 
-  it('si no se pudo enviar, deja el mensaje como «no se envió» con el motivo y lo reintenta', async () => {
+  it('si no se pudo enviar, deja el mensaje como “no se envió” con el motivo y lo reintenta', async () => {
     const enviar = vi.fn().mockResolvedValueOnce('Sin conexión con la sala.').mockResolvedValueOnce(null);
     render(<PanelChat mensajes={[]} miUid="u1" conectado enviar={enviar} clara />);
     await userEvent.type(screen.getByLabelText('Escribe un mensaje'), 'Hola{Enter}');

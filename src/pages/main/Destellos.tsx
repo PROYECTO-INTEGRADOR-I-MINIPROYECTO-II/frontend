@@ -5,7 +5,7 @@ import { SPRITES } from '../../utils/sprites/sprites';
 // del cursor, para no restar contraste al texto que pasa por encima) y vuelven a 0, sin parar. Cada uno es un sprite al azar, dura un
 // tiempo distinto y, al terminar, salta a otro punto. No hay cuadrícula: el punto se elige libremente, siempre a DISTANCIA_MIN px o
 // más de cualquier elemento visible de la página (texto, imágenes, bordes, fondos, controles) y de los otros destellos.
-// No se aplica en móvil (menos de 768 px). Con «Pausar animaciones» o «reducir movimiento» no se mueve nada y no se ve ninguno (la opacidad
+// No se aplica en móvil (menos de 768 px). Con “Pausar animaciones” o “reducir movimiento” no se mueve nada y no se ve ninguno (la opacidad
 // base es 0).
 export const DESTELLOS = 15; // cuántos hay a la vez (si el espacio libre es menor, se crean menos)
 const DISTANCIA_MIN = 32; // px de separación mínima con cualquier elemento de la página

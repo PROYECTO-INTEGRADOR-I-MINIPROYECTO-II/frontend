@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useSession } from '../../../auth/useSession';
 import TextoVivo from '../../../utils/retro/TextoVivo';
 
-// «Mis salas» del pie (Panel). Sin sesión se ve en gris y no lleva a ningún lado (aria-disabled, enfocable para poder leer por qué);
+// “Mis salas” del pie (Panel). Sin sesión se ve en gris y no lleva a ningún lado (aria-disabled, enfocable para poder leer por qué);
 // con sesión es un enlace a /dashboard. Mientras se restaura la sesión se muestra como inactivo para que el pie no salte.
 export default function MisSalasEnlace({ className = '' }: { className?: string }) {
   const { cargando, user } = useSession();

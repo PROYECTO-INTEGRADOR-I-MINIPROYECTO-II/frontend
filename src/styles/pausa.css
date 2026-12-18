@@ -1,5 +1,5 @@
-/* Debe importarse al final: anula (con !important) toda animación cuando la persona activa «Pausar animaciones» en Ajustes. */
-/* «Pausar animaciones» (Ajustes): detiene todo movimiento y deja cada elemento en su estado final. */
+/* Debe importarse al final: anula (con !important) toda animación cuando la persona activa “Pausar animaciones” en Ajustes. */
+/* “Pausar animaciones” (Ajustes): detiene todo movimiento y deja cada elemento en su estado final. */
 :root[data-animaciones='pausadas'] *,
 :root[data-animaciones='pausadas'] *::before,
 :root[data-animaciones='pausadas'] *::after {

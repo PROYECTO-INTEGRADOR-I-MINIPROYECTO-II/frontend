@@ -7,18 +7,19 @@ const ENLACE = 'underline underline-offset-4 hover:text-acento-claro';
 
 // Lo que sí hace la aplicación hoy (cada punto se comprobó en el código y en las pruebas del Sprint 6).
 const HECHO: string[] = [
-  'Un enlace «Saltar al contenido» al principio de cada pantalla, para quien navega con teclado.',
+  'Un enlace “Saltar al contenido” al principio de cada pantalla, para quien navega con teclado.',
   'Las tareas principales se pueden hacer solo con teclado. Las ventanas atrapan el foco mientras están abiertas, se cierran con Esc y devuelven el foco al botón que las abrió.',
   'Dentro de la llamada, con el foco en el tablero: M silencia el micrófono, V enciende o apaga la cámara y D ensordece o vuelve a escuchar.',
   'Lectores de pantalla: los mensajes nuevos del chat, quién entra o sale de la sala o de la llamada, y los errores se anuncian en regiones vivas. Los botones de solo icono tienen nombre accesible.',
-  'En «Ajustes» se pueden pausar las animaciones; también se respeta la preferencia «reducir movimiento» del sistema.',
+  'En “Ajustes” se pueden pausar las animaciones; también se respeta la preferencia “reducir movimiento” del sistema.',
   'La tipografía de los campos de texto se puede cambiar entre Pixel y Clara, y la sala permite alternar entre contraste alto y un contraste más suave (que mantiene al menos 4,5:1).',
   'La pantalla compartida por otra persona se puede acercar y alejar con botones, y mover con el ratón o el dedo.',
 ];
 
 // Lo que todavía no cumple del todo: se dice abiertamente (criterio WCAG que podría verse afectado).
 const LIMITES: string[] = [
-  'La pantalla «Sala eliminada» vuelve sola a «Mis salas» a los 5 segundos. Se puede adelantar con «Volver ahora», pero no detener ni ampliar el tiempo (criterio 2.2.1, tiempo ajustable).',
+  'La pantalla “Sala eliminada” vuelve sola a “Mis salas” a los 5 segundos. Se puede adelantar con “Volver ahora”, pero no detener ni ampliar el tiempo (criterio 2.2.1, tiempo ajustable).',
+  'El error al guardar una sala se muestra en el color del texto secundario y no en el de error, y algunos botones (“Entrando…”, “Guardando…”) no se ven desactivados (criterio 1.4.1, uso del color).',
   'El video de la llamada y la pantalla que alguien comparte no tienen alternativa en texto ni subtítulos: quien no puede verlos depende de lo que la otra persona diga o escriba en el chat.',
   'Compartir pantalla no está disponible en la mayoría de los celulares porque el navegador no lo permite.',
 ];

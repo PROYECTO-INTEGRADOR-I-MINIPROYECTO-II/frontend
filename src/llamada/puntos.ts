@@ -36,7 +36,7 @@ export function mediosPorUid(llamada: Pick<Llamada, 'fase' | 'pares' | 'local' |
   return mapa;
 }
 
-/** Cómo se lee en voz alta el estado de una persona en el tablero (p. ej. «micrófono apagado, cámara encendida»). */
+/** Cómo se lee en voz alta el estado de una persona en el tablero (p. ej. “micrófono apagado, cámara encendida”). */
 export const estadoDe = (medio?: MedioPunto) =>
   medio
     ? `micrófono ${medio.audio ? 'encendido' : 'apagado'}, cámara ${medio.video ? 'encendida' : 'apagada'}${medio.ensordecido ? ', ensordecido' : ''}${medio.pantalla ? ', presentando su pantalla' : ''}${medio.conexion === 'fallida' ? ', sin conexión' : ''}${medio.espectador && medio.video ? '; únete a la llamada para verla' : ''}`

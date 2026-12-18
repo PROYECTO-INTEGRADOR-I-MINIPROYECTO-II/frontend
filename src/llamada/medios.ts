@@ -6,7 +6,7 @@
  */
 export type Problema = 'permiso' | 'sin-dispositivo' | 'en-uso' | 'sin-soporte';
 
-/** Errores con los que un navegador dice «el dispositivo existe pero no se pudo abrir» (casi siempre, porque lo tiene otra aplicación). */
+/** Errores con los que un navegador dice “el dispositivo existe pero no se pudo abrir” (casi siempre, porque lo tiene otra aplicación). */
 const OCUPADO = ['NotReadableError', 'TrackStartError', 'AbortError'];
 const nombreDe = (e: unknown) => (e instanceof DOMException ? e.name : '');
 /** El motivo más útil para la persona cuando no hubo ninguna pista: permiso, luego en uso, luego que no hay dispositivo. */

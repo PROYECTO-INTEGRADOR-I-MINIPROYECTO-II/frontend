@@ -3,7 +3,7 @@ import Boton from './Boton';
 
 const ESPERA_MS = 6000;
 
-// Confirmación en dos pasos para una acción destructiva (como «Salir»): el primer clic cambia el rótulo y explica qué pasará; solo el
+// Confirmación en dos pasos para una acción destructiva (como “Salir”): el primer clic cambia el rótulo y explica qué pasará; solo el
 // segundo la ejecuta. Esc, salir del botón o dejar pasar el plazo lo devuelven a su estado seguro.
 export default function BotonDosPasos({ texto, armado, ayuda, ocupado, textoOcupado, nombre, alConfirmar, className = '' }: {
   texto: string;

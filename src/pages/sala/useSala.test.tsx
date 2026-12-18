@@ -177,7 +177,7 @@ describe('useSala', () => {
     responderEntrada(abierta ? 1 : 0, { sala });
     disparar('sala:actualizada', { sala });
     disparar('connect');
-    // Dentro de la sala se avisa y se vuelve a «Mis salas» (US-07); entrando, es un error de entrada.
+    // Dentro de la sala se avisa y se vuelve a “Mis salas” (US-07); entrando, es un error de entrada.
     expect(result.current.estado).toEqual(abierta ? { fase: 'eliminada', nombre: 'Mi sala' } : { fase: 'error', mensaje: 'La sala ya no existe.' });
     expect(falso.entradas).toHaveLength(abierta ? 2 : 1);
   });

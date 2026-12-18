@@ -1,6 +1,6 @@
 import { DISENOS, type Diseno } from './anclas';
 
-// «Vista:» y un botón con la inicial del diseño del tablero (C = Cuadrícula, O = Orador, P = Presentación). Cada clic pasa al siguiente
+// “Vista:” y un botón con la inicial del diseño del tablero (C = Cuadrícula, O = Orador, P = Presentación). Cada clic pasa al siguiente
 // diseño; al apuntarlo o enfocarlo, un globo muestra su nombre completo. El nombre accesible dice el diseño actual y el que viene.
 export default function SelectorVista({ diseno, alCambiar, compacto = false }: { diseno: Diseno; alCambiar: (d: Diseno) => void; compacto?: boolean }) {
   const i = DISENOS.findIndex((d) => d.valor === diseno);

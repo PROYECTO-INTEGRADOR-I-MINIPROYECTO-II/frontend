@@ -17,7 +17,7 @@ const PROBLEMAS: Record<Problema, { titulo: string; ayuda: string }> = {
   },
   'en-uso': {
     titulo: 'Tu cámara o tu micrófono están en uso',
-    ayuda: 'Otra aplicación, pestaña de otro navegador o ventana los está usando y un dispositivo no se puede compartir. Ciérrala y pulsa «Intentar de nuevo». Mientras tanto puedes entrar solo a ver y escuchar, o seguir en el chat.',
+    ayuda: 'Otra aplicación, pestaña de otro navegador o ventana los está usando y un dispositivo no se puede compartir. Ciérrala y pulsa “Intentar de nuevo”. Mientras tanto puedes entrar solo a ver y escuchar, o seguir en el chat.',
   },
   'sin-soporte': {
     titulo: 'Tu navegador no permite usar la cámara y el micrófono aquí',
@@ -84,7 +84,7 @@ export default function DialogoLlamada({ alCerrar, alEntrar }: { alCerrar: () =>
   }
 
   const nota = medios?.camaraEnUso
-    ? 'Tu cámara está en uso por otra aplicación u otro navegador: entrarás solo con el micrófono. Ciérrala y pulsa «Intentar de nuevo» si quieres usar la cámara.'
+    ? 'Tu cámara está en uso por otra aplicación u otro navegador: entrarás solo con el micrófono. Ciérrala y pulsa “Intentar de nuevo” si quieres usar la cámara.'
     : medios && !medios.problema ? (!medios.video && medios.audio ? 'No encontramos una cámara: entrarás solo con el micrófono.' : !medios.audio && medios.video ? 'No encontramos un micrófono: entrarás solo con la cámara.' : '') : '';
 
   return (

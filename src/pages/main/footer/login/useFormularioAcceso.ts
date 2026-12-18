@@ -76,7 +76,7 @@ export function useFormularioAcceso(
       const codigo = (err as { code?: string }).code;
       setErrorGeneral(
         ['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password'].includes(codigo ?? '')
-          ? 'Correo o contraseña incorrectos. ¿Aún no tienes cuenta? Elige «No tengo cuenta» para crearla.'
+          ? 'Correo o contraseña incorrectos. ¿Aún no tienes cuenta? Elige “No tengo cuenta” para crearla.'
           : codigo === 'auth/network-request-failed'
             ? 'No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.'
             : codigo === 'auth/too-many-requests'
@@ -102,7 +102,7 @@ export function useFormularioAcceso(
       const e = err instanceof ApiError ? err : null;
       const mensaje = e?.message ?? 'No pudimos crear tu cuenta. Intenta de nuevo en un momento.';
       if (e?.code === 'EMAIL_TAKEN') {
-        setErrores({ correo: 'Ese correo ya tiene una cuenta. Usa «Ya tengo cuenta» para iniciar sesión.' });
+        setErrores({ correo: 'Ese correo ya tiene una cuenta. Usa “Ya tengo cuenta” para iniciar sesión.' });
         document.getElementById(`${base}-correo`)?.focus();
       } else if (e?.campo === 'username') username.ponerErrorApi(err, mensaje);
       else if (e?.campo === 'correo' || e?.campo === 'clave') {

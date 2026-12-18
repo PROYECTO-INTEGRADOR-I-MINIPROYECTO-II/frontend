@@ -16,7 +16,7 @@ interface Props {
   error?: string;
   ayuda?: string;
   autoComplete: string;
-  /** Nombre accesible del botón de revelar (por defecto «Mostrar contraseña»). */
+  /** Nombre accesible del botón de revelar (por defecto “Mostrar contraseña”). */
   etiquetaMostrar?: string;
 }
 

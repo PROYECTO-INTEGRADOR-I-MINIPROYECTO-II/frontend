@@ -16,7 +16,7 @@ export function RetroWindow({ heading, title, children }: { heading: string; tit
 }
 
 // Puntos que aparecen de a uno (decorativo). Por defecto: 1, 2, 3 y en el cuarto paso se borran para repetir.
-// Con `sinVacio` el ciclo es 1, 2, 3 y vuelve a empezar (para textos como «Username...» que no deben quedarse sin puntos).
+// Con `sinVacio` el ciclo es 1, 2, 3 y vuelve a empezar (para textos como “Username...” que no deben quedarse sin puntos).
 export function PuntosAnimados({ sinVacio = false, intervalo = 420 }: { sinVacio?: boolean; intervalo?: number }) {
   const [paso, setPaso] = useState(0);
   const quieto = reducido();

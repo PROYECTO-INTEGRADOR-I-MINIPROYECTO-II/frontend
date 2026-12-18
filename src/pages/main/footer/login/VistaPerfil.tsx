@@ -31,7 +31,7 @@ export default function VistaPerfil({
   alBorrador?: (d: DatosPerfil) => void;
   /** Error de una acción de fuera del formulario (p. ej. desvincular Google). */
   errorExterno?: string;
-  /** Aviso de éxito de una acción de fuera del formulario (p. ej. «Username cambiado»). */
+  /** Aviso de éxito de una acción de fuera del formulario (p. ej. “Username cambiado”). */
   exitoExterno?: string;
   opciones: ReactNode;
 }) {

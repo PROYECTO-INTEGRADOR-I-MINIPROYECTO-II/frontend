@@ -16,7 +16,7 @@ describe('InfoSala', () => {
     expect(screen.getByText(/2 personas conectadas/)).toBeInTheDocument();
   });
 
-  it('el foco entra en «Copiar ID», que copia el ID y lo anuncia', async () => {
+  it('el foco entra en “Copiar ID”, que copia el ID y lo anuncia', async () => {
     const escribir = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: escribir } });
     render(<InfoSala sala={sala} esAnfitrion={false} integrantes={1} alCerrar={() => {}} />);

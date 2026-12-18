@@ -32,7 +32,7 @@ beforeEach(() => {
   eliminarSala.mockReset();
 });
 
-describe('Editar y eliminar desde «Mis salas» (US-07)', () => {
+describe('Editar y eliminar desde “Mis salas” (US-07)', () => {
   it('editar guarda el nombre nuevo, lo muestra y lo confirma', async () => {
     editarSala.mockResolvedValue({ ...sala, nombre: 'Cálculo II' });
     await abrirTarjeta();
@@ -45,7 +45,7 @@ describe('Editar y eliminar desde «Mis salas» (US-07)', () => {
     await userEvent.click(within(dialogo).getByRole('button', { name: 'Guardar' }));
     expect(editarSala).toHaveBeenCalledWith('abc', 'Cálculo II', 'Parcial');
     expect(await screen.findByRole('heading', { name: 'Cálculo II' })).toBeInTheDocument();
-    expect(screen.getByText('Cambios guardados en «Cálculo II».')).toBeInTheDocument();
+    expect(screen.getByText('Cambios guardados en “Cálculo II”.')).toBeInTheDocument();
   });
 
   it('si no puede guardar muestra el motivo, conserva lo escrito y deja reintentar', async () => {
@@ -66,7 +66,7 @@ describe('Editar y eliminar desde «Mis salas» (US-07)', () => {
     expect(screen.getByText(/Se borrará el chat/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clic de nuevo para eliminar' }));
     expect(eliminarSala).toHaveBeenCalledWith('abc');
-    expect(await screen.findByText('Sala «Cálculo» eliminada.')).toBeInTheDocument();
+    expect(await screen.findByText('Sala “Cálculo” eliminada.')).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Cálculo' })).not.toBeInTheDocument();
   });
 

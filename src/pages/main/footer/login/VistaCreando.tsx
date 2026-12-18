@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PixelIcon } from '../../../../utils/retro/PixelIcon';
 import { BarraRetro, PuntosAnimados } from '../../../../utils/retro/RetroWindow';
 
-// Transición tras el primer «Confirmar»: «Creando tu cuenta…» con la barra de progreso y, al terminar, «Cuenta creada» con un visto.
+// Transición tras el primer “Confirmar”: “Creando tu cuenta…” con la barra de progreso y, al terminar, “Cuenta creada” con un visto.
 // Dura unos 3 s (la cuenta real tarda lo que tarde la API; esto es el mínimo para que se aprecie) y sigue sola a la vista de perfil.
 const CREANDO_MS = 1800;
 const CREADA_MS = 1300;

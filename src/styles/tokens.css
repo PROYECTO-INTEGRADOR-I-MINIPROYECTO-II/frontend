@@ -21,7 +21,7 @@
   --color-acento: #5b4fe0;
   /* Acento aclarado: para texto pequeño sobre negro (el acento puro solo da ~3,6:1). Sigue a --color-acento. */
   --color-acento-claro: color-mix(in srgb, var(--color-acento) 60%, white);
-  /* Colores de la palabra «Google» (tonos suaves de su logo sobre fondo oscuro). */
+  /* Colores de la palabra “Google” (tonos suaves de su logo sobre fondo oscuro). */
   --color-g-azul: #8ab4f8;
   --color-g-rojo: #f28b82;
   --color-g-amarillo: #fdd663;

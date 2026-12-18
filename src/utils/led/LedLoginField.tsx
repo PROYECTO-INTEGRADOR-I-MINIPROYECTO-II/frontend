@@ -16,7 +16,7 @@ export default function LedLoginField() {
   function go() {
     if (done) return;
     setDone(true);
-    // Tras el «check», se abre el panel sobre el pie y el campo vuelve a su estado normal.
+    // Tras el “check”, se abre el panel sobre el pie y el campo vuelve a su estado normal.
     timer.current = window.setTimeout(() => {
       abrir('elegir');
       setDone(false);

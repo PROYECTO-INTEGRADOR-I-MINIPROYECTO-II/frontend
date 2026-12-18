@@ -1,6 +1,6 @@
-// Texto cuyas letras pasan una a una, «por pasos», a un morado muy claro (casi blanco) y vuelven a su color: parece un brillo que lo recorre. Las palabras no se parten: el texto baja
-// de línea entre palabras. El visible se oculta al lector de pantalla y se reemplaza por el texto entero. Respeta «Pausar animaciones»
-// (pausa.css) y «reducir movimiento» (efectos.css): sin movimiento las letras quedan en su color.
+// Texto cuyas letras pasan una a una, “por pasos”, a un morado muy claro (casi blanco) y vuelven a su color: parece un brillo que lo recorre. Las palabras no se parten: el texto baja
+// de línea entre palabras. El visible se oculta al lector de pantalla y se reemplaza por el texto entero. Respeta “Pausar animaciones”
+// (pausa.css) y “reducir movimiento” (efectos.css): sin movimiento las letras quedan en su color.
 const PASO_MS = 140;
 
 export default function TextoBrillo({ texto, className = '' }: { texto: string; className?: string }) {
